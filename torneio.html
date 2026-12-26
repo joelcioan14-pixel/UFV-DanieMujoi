@@ -243,6 +243,56 @@
             padding: 20px 10px;
             color: #F9C94A;
         }
+
+
+        /* Secção de Nomeações UFV */
+        .nominations-section {
+            padding: 55px 18px;
+            background: linear-gradient(145deg, #17132f, #241438 58%, #191539);
+            border-top: 2px solid #b72b91;
+            border-bottom: 2px solid #b72b91;
+        }
+        .nominations-wrap { max-width: 1120px; margin: 0 auto; }
+        .nominations-kicker {
+            color: #e58acb; text-align: center; font-size: 12px;
+            font-weight: 800; letter-spacing: 3px; margin-bottom: 10px;
+        }
+        .nominations-title {
+            color: #fff; text-align: center; font-size: clamp(27px, 5vw, 38px);
+            font-weight: 900; margin: 0 0 12px;
+        }
+        .nominations-description {
+            color: #d2c9df; text-align: center; max-width: 700px;
+            line-height: 1.65; margin: 0 auto 28px;
+        }
+        .nomination-grid {
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 13px; margin-bottom: 28px;
+        }
+        .nomination-item {
+            min-height: 145px; padding: 20px 13px; border-radius: 14px;
+            background: linear-gradient(155deg, #30204a, #1d1b3c);
+            border: 1px solid rgba(226, 91, 190, .45);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; gap: 12px;
+        }
+        .nomination-icon { font-size: 28px; }
+        .nomination-item h3 { color: #fff; font-size: 14px; line-height: 1.4; margin: 0; }
+        .nomination-item p { color: #d8a9cf; font-size: 11px; margin: 0; }
+        .nomination-action { text-align: center; }
+        .nomination-action a {
+            display: inline-block; padding: 14px 25px; border-radius: 30px;
+            background: linear-gradient(100deg, #d12b9b, #8e237c);
+            color: #fff; text-decoration: none; font-weight: 800;
+            box-shadow: 0 8px 22px #0005; transition: transform .2s;
+        }
+        .nomination-action a:hover { transform: translateY(-3px); }
+        @media(max-width:850px) { .nomination-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media(max-width:520px) {
+            .nomination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .nomination-item { min-height: 125px; padding: 15px 9px; }
+            .nomination-item h3 { font-size: 12px; }
+        }
     </style>
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -367,6 +417,49 @@
         </div>
     </section>
     </main>
+
+
+    <!-- Nomeações da temporada -->
+    <section class="nominations-section" id="nomeacoes">
+        <div class="nominations-wrap">
+            <p class="nominations-kicker">UNIVERSO DO FUTEBOL VIRTUAL</p>
+            <h2 class="nominations-title">Nomeações da Temporada</h2>
+            <p class="nominations-description">
+                Os destaques individuais e coletivos da The Best Sport League.
+                Descobre os candidatos às principais distinções da temporada.
+            </p>
+            <div class="nomination-grid">
+                <article class="nomination-item">
+                    <span class="nomination-icon">🏆</span>
+                    <h3>Melhor Jogador da Liga</h3>
+                    <p>Os grandes protagonistas</p>
+                </article>
+                <article class="nomination-item">
+                    <span class="nomination-icon">🌟</span>
+                    <h3>Golden Boy</h3>
+                    <p>Jovens em destaque</p>
+                </article>
+                <article class="nomination-item">
+                    <span class="nomination-icon">🎯</span>
+                    <h3>Melhor Assistente</h3>
+                    <p>Os criadores de jogo</p>
+                </article>
+                <article class="nomination-item">
+                    <span class="nomination-icon">⚽</span>
+                    <h3>Golden Foot</h3>
+                    <p>Talento e qualidade</p>
+                </article>
+                <article class="nomination-item">
+                    <span class="nomination-icon">🤝</span>
+                    <h3>Dupla da Temporada</h3>
+                    <p>As melhores parcerias</p>
+                </article>
+            </div>
+            <div class="nomination-action">
+                <a href="torneios.html#nomeacoes">VER TODAS AS NOMEAÇÕES</a>
+            </div>
+        </div>
+    </section>
 
     <footer>
         <p>&copy; 2026 Torneio FC - Todos os direitos reservados</p>

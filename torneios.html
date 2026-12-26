@@ -39,6 +39,8 @@ main{max-width:1240px;margin:auto;padding:28px 16px 60px}
 .duo .player-image{height:auto;background:none;display:block;padding:12px 12px 0}
 .team-nominee .player-image{height:190px;padding:18px;background:linear-gradient(145deg,#34345b,#171a34)}
 .team-nominee .player-image img{object-fit:contain}
+.stats-link-wrap{display:flex;justify-content:center;margin:10px auto 42px;padding:0 12px}
+.stats-link-btn{text-align:center;max-width:100%;line-height:1.4}
 footer{text-align:center;padding:24px;background:#0a0d1f;color:var(--muted);font-size:12px}
 @media(max-width:850px){.nominees{grid-template-columns:repeat(2,minmax(0,1fr))}.player-image{height:210px}}
 @media(max-width:420px){.nominees{gap:9px}.player-image{height:175px}.nominee-info{padding:10px}.player-name{font-size:13px}.duo-slot{height:230px}.team-nominee .player-image{height:145px}}
@@ -95,18 +97,20 @@ messi:{name:"André Messi Gonzalez",team:"Sporting Kumbi",img:"https://image.cdn
 martinho:{name:"Martinho Flaviano",team:"Mapunda City",img:"https://image.cdn2.seaart.me/2026-09-11/dai06ote878c73bh7k90/699615b2-c21d-443f-bfc2-83a3c6682df1_high.webp"},
 manuel:{name:"Manuel Matondo",team:"Sporting Kumbi",img:"https://image.cdn2.seaart.me/2026-10-05/db1obrde878c73bd1bsg/66f1333b-ba5f-4f25-bbec-019a68db4252_high.webp"},
 erik:{name:"Erik Dos Santos",team:"Garotos do KK",img:"https://image.cdn2.seaart.me/upload/static/20261226/11184546bbafb2800672b33443197c102114c817e32f6df04bdc7af42d2c690b.webp"},
-epifanio:{name:"Epifânio",team:"Garotos do KK",img:"https://image.cdn2.seaart.me/upload/static/20261226/472b65d9d3cf983591b22c9da4edab0cd5ee1bd2d629f65e0ef42f5e489bb8a5.webp"}
+epifanio:{name:"Epifânio",team:"Garotos do KK",img:"https://image.cdn2.seaart.me/upload/static/20261226/472b65d9d3cf983591b22c9da4edab0cd5ee1bd2d629f65e0ef42f5e489bb8a5.webp"},
+adilson:{name:"Adilson Faustino",team:"Atlético de Viana",img:"https://image.cdn2.seaart.me/upload/static/20261019/d55e528290673aa0f414fdf0f8af6a1e_high.webp"},
+anderson:{name:"Anderson",team:"Alvalade FC",img:"https://image.cdn2.seaart.me/2026-07-05/d95d2nte878c73aqp5vg/66b168af-91db-4012-b742-41c27cf03d39.png"}
 };
 const categories=[
-["Melhor jogador da Liga TBSL",[players.joel,players.jeovani,players.alvaro,players.busi]],
-["Prémio Golden Boy",[players.bengui,players.kenny,players.z11,players.seraph]],
-["Prémio Melhor Assistente",[players.benedito,players.don,players.requito,players.busi]],
-["Prémio Golden Foot",[players.messi,players.martinho,players.manuel,players.alvaro]],
-["Prémio Golden Boy · Artilheiro",[players.joel,players.busi,players.jeovani,players.alvaro]],
-["The Best",[players.joel,players.jeovani,players.alvaro,players.busi]],
-["Melhor jogador da Taça da Liga",[players.requito,players.busi,players.messi,players.erik]],
-["Melhor jogador da Copa Best Sport League",[players.alvaro,players.seraph,players.busi,players.don]],
-["Prémio Ballon d'Or",[players.joel,players.busi,players.jeovani,players.alvaro]]
+{title:"Melhor Jogador da Copa TBSL",players:[players.alvaro,players.seraph,players.busi,players.don]},
+{title:"Melhor Jogador da Taça da Liga",players:[players.requito,players.busi,players.messi,players.erik]},
+{title:"Melhor Jogador da Liga TBSL",players:[players.joel,players.jeovani,players.alvaro,players.busi]},
+{title:"Maior Assistente",players:[players.benedito,players.don,players.requito,players.busi]},
+{title:"Golden Boy",players:[players.bengui,players.adilson,players.z11,players.seraph]},
+{title:"Golden Foot",players:[players.messi,players.martinho,players.manuel,players.alvaro]},
+{title:"Golden Boot · Bota de Ouro",players:[players.joel,players.busi,players.jeovani,players.alvaro]},
+{title:"The Best",players:[players.joel,players.jeovani,players.alvaro,players.busi]},
+{title:"Bola de Ouro",players:[players.joel,players.busi,players.jeovani,players.alvaro]}
 ];
 const duos=[
 {name:"Joélcio AN / Laurindo",team:"Racing Ingombota",a:players.joel.img,b:"https://image.cdn2.seaart.me/upload/static/20261226/8c712f980161c3ddcc863a2500f43a232dc75d263a4616fee37e19696abde2b4.webp",combined:"https://image.cdn2.seaart.me/2026-07-05/d95d87te878c73ab39mg/6d87833e-7808-4835-8c8d-7090eba26a37.png"},
@@ -117,18 +121,52 @@ const duos=[
 function card(p){return '<article class="nominee"><div class="player-image"><img loading="lazy" src="'+p.img+'" alt="Card de '+p.name+'"></div><div class="nominee-info"><div class="player-name">'+p.name+'</div><div class="club"><img loading="lazy" src="'+(teams[p.team]||'')+'" alt=""><span>'+p.team+'</span></div></div></article>'}
 function duoCard(d){const one=d.a||d.combined,two=d.b;return '<article class="nominee duo"><div class="player-image"><div class="duo-grid"><div class="duo-slot">'+(one?'<img loading="lazy" src="'+one+'" alt="Primeiro card de '+d.name+'">':'<small>Card 1</small>')+'</div><div class="duo-slot">'+(two?'<img loading="lazy" src="'+two+'" alt="Segundo card de '+d.name+'">':'<small>Card 2 · '+(d.name.split('/')[1]||'Segundo jogador').trim()+'</small>')+'</div></div></div><div class="nominee-info"><div class="player-name">'+d.name+'</div><div class="club"><img loading="lazy" src="'+teams[d.team]+'" alt=""><span>'+d.team+'</span></div></div></article>'}
 const root=document.getElementById('categorias');
-categories.forEach((cat,i)=>{const section=document.createElement('section');section.className='category';section.innerHTML='<div class="category-head"><div><span>CATEGORIA '+String(i+1).padStart(2,'0')+'</span><h2>'+cat[0]+'</h2></div></div><div class="nominees">'+cat[1].map(card).join('')+'</div>';root.appendChild(section)});
-const d=document.createElement('section');d.className='category';d.innerHTML='<div class="category-head"><div><span>CATEGORIA 10</span><h2>Prémio Dupla da Temporada</h2></div></div><div class="duo-carousel" id="duoCarousel">'+duos.map((duo,i)=>'<div class="duo-slide" key="'+i+'">'+duoCard(duo)+'</div>').join('')+'</div>';root.appendChild(d);
 
+function categorySection(title,index,content){
+ const section=document.createElement('section');
+ section.className='category';
+ section.innerHTML='<div class="category-head"><div><span>CATEGORIA '+String(index).padStart(2,'0')+'</span><h2>'+title+'</h2></div></div>'+content;
+ root.appendChild(section);
+}
+
+// 1. Melhor Equipa
 const bestTeams=[
 {name:"Garotos do KK",img:teams["Garotos do KK"]},
 {name:"Sporting Kumbi",img:teams["Sporting Kumbi"]},
 {name:"Atlético de Viana",img:teams["Atlético de Viana"]}
 ];
-const teamSection=document.createElement('section');
-teamSection.className='category';
-teamSection.innerHTML='<div class="category-head"><div><span>CATEGORIA 11</span><h2>Melhor Equipa</h2></div></div><div class="nominees">'+bestTeams.map(t=>'<article class="nominee team-nominee"><div class="player-image"><img loading="lazy" src="'+t.img+'" alt="Emblema de '+t.name+'"></div><div class="nominee-info"><div class="player-name">'+t.name+'</div></div></article>').join('')+'</div>';
-root.appendChild(teamSection);
+categorySection("Melhor Equipa",1,'<div class="nominees">'+bestTeams.map(t=>'<article class="nominee team-nominee"><div class="player-image"><img loading="lazy" src="'+t.img+'" alt="Emblema de '+t.name+'"></div><div class="nominee-info"><div class="player-name">'+t.name+'</div></div></article>').join('')+'</div>');
+
+// 2. Melhores Capitães
+const captains=[players.anderson,players.erik,players.don,players.adilson];
+categorySection("Melhores Capitães",2,'<div class="nominees">'+captains.map(card).join('')+'</div>');
+
+// 3 a 6. Categorias individuais
+categorySection(categories[0].title,3,'<div class="nominees">'+categories[0].players.map(card).join('')+'</div>');
+categorySection(categories[1].title,4,'<div class="nominees">'+categories[1].players.map(card).join('')+'</div>');
+categorySection(categories[2].title,5,'<div class="nominees">'+categories[2].players.map(card).join('')+'</div>');
+categorySection(categories[3].title,6,'<div class="nominees">'+categories[3].players.map(card).join('')+'</div>');
+
+// 7. Melhores Duplas
+const d=document.createElement('section');
+d.className='category';
+d.innerHTML='<div class="category-head"><div><span>CATEGORIA 07</span><h2>Melhores Duplas</h2></div></div><div class="duo-carousel" id="duoCarousel">'+duos.map((duo,i)=>'<div class="duo-slide" key="'+i+'">'+duoCard(duo)+'</div>').join('')+'</div>';
+root.appendChild(d);
+
+// 8 a 12. Prémios individuais finais
+categorySection(categories[4].title,8,'<div class="nominees">'+categories[4].players.map(card).join('')+'</div>');
+categorySection(categories[5].title,9,'<div class="nominees">'+categories[5].players.map(card).join('')+'</div>');
+categorySection("Maior Artilheiro de Todas as Competições (Bota de Ouro)",10,'<div class="nominees">'+categories[6].players.map(card).join('')+'</div>');
+categorySection(categories[7].title,11,'<div class="nominees">'+categories[7].players.map(card).join('')+'</div>');
+
+// Botão pedido após a categoria 11
+const statsButton=document.createElement('div');
+statsButton.className='stats-link-wrap';
+statsButton.innerHTML='<a class="btn stats-link-btn" href="stats.html">VER AS ESTATÍSTICAS INDIVIDUAIS DOS NOMEADOS</a>';
+root.appendChild(statsButton);
+
+// 12. Bola de Ouro
+categorySection(categories[8].title,12,'<div class="nominees">'+categories[8].players.map(card).join('')+'</div>');
 
 const duoCarousel=document.getElementById('duoCarousel');
 let duoIndex=0;

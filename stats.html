@@ -986,6 +986,14 @@ font-size:22px;
 .tbsl-stats-track::-webkit-scrollbar-thumb{background:#d12b9b;border-radius:10px}
 @media(max-width:480px){.tbsl-stats-card{flex-basis:245px}.tbsl-stats-photo{height:205px}}
 
+
+/* Cabeçalho TBSL: logo e título lado a lado; estatísticas abaixo */
+.awards-liga .topo-liga{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:nowrap;width:100%}
+.awards-liga .topo-liga img{display:block;flex:0 0 auto;max-width:72px;max-height:72px;object-fit:contain}
+.awards-liga .topo-liga h2{margin:0;display:block}
+.awards-liga .tbsl-player-stats{display:block;width:100%;clear:both;margin-top:18px}
+@media(max-width:480px){.awards-liga .topo-liga{gap:9px}.awards-liga .topo-liga img{max-width:54px;max-height:54px}.awards-liga .topo-liga h2{font-size:clamp(18px,5vw,24px)}}
+
 </style>
 </head>
 
@@ -1663,6 +1671,7 @@ Ranking completo →
     <div class="topo-liga">
         <img src="https://image.cdn2.seaart.me/2026-06-05/d8hk1sle878c73a2rqeg/bee75d82-33cd-43da-b7da-990a9b020004.png" alt="Logo da TBSL">
         <h2>TBSL • Awards</h2>
+    </div>
 
     <section class="tbsl-player-stats" aria-label="Estatísticas individuais dos nomeados TBSL">
       <h3>Estatísticas individuais dos jogadores</h3>

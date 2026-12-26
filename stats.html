@@ -967,6 +967,25 @@ font-size:22px;
     }
 
 
+
+/* TBSL AWARDS — ESTATÍSTICAS INDIVIDUAIS */
+.tbsl-player-stats{margin:22px 0 32px;padding:18px 14px;background:linear-gradient(135deg,#101936,#21113d);border:1px solid rgba(209,43,155,.45);border-radius:18px;overflow:hidden}
+.tbsl-player-stats h3{margin:0 0 6px;color:#f4c95d;font-size:22px}
+.tbsl-player-stats .stats-intro{margin:0 0 16px;color:#c5cbe0;font-size:13px}
+.tbsl-stats-track{display:flex;gap:15px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;padding:3px 2px 14px;scrollbar-width:thin}
+.tbsl-stats-card{flex:0 0 270px;scroll-snap-align:start;background:linear-gradient(160deg,#27294f,#11182f);border:1px solid rgba(255,255,255,.13);border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #0005}
+.tbsl-stats-photo{height:220px;background:#0c1228;display:flex;align-items:center;justify-content:center}
+.tbsl-stats-photo img{width:100%;height:100%;object-fit:contain}
+.tbsl-stats-info{padding:13px}
+.tbsl-stats-info h4{margin:0 0 11px;font-size:18px;color:#fff}
+.tbsl-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tbsl-stat{background:#0d1430;border-radius:9px;padding:9px 10px;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#c4cbe0}
+.tbsl-stat strong{color:#f4c95d;font-size:13px}
+.tbsl-stat:last-child{grid-column:1/-1}
+.tbsl-stats-track::-webkit-scrollbar{height:6px}
+.tbsl-stats-track::-webkit-scrollbar-thumb{background:#d12b9b;border-radius:10px}
+@media(max-width:480px){.tbsl-stats-card{flex-basis:245px}.tbsl-stats-photo{height:205px}}
+
 </style>
 </head>
 
@@ -1644,6 +1663,28 @@ Ranking completo →
     <div class="topo-liga">
         <img src="https://image.cdn2.seaart.me/2026-06-05/d8hk1sle878c73a2rqeg/bee75d82-33cd-43da-b7da-990a9b020004.png" alt="Logo da TBSL">
         <h2>TBSL • Awards</h2>
+
+    <section class="tbsl-player-stats" aria-label="Estatísticas individuais dos nomeados TBSL">
+      <h3>Estatísticas individuais dos jogadores</h3>
+      <p class="stats-intro">Deslize para acompanhar os números dos jogadores nomeados.</p>
+      <div class="tbsl-stats-track" id="tbslStatsTrack">
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/48918d8d798367b3fae32bd0c9dd9c9cddff7c051b9453d2dc75a8ed02bd281d.webp" alt="Card de Busi"></div><div class="tbsl-stats-info"><h4>Busi · Atlético de Viana</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>29</strong></div><div class="tbsl-stat">Golos <strong>38</strong></div><div class="tbsl-stat">Assist. <strong>5</strong></div><div class="tbsl-stat">MVP <strong>12</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>1,31</strong></div><div class="tbsl-stat">G/A <strong>43</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261225/a921cfe7f0d0cca6217251bd2e1ebfa2f33a87249ac935ba947b014175e866fb.webp" alt="Card de Joélcio AN"></div><div class="tbsl-stats-info"><h4>Joélcio AN · Racing Ingombota</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>27</strong></div><div class="tbsl-stat">Golos <strong>22</strong></div><div class="tbsl-stat">Assist. <strong>3</strong></div><div class="tbsl-stat">MVP <strong>6</strong></div><div class="tbsl-stat">Troféu <strong>1</strong></div><div class="tbsl-stat">Média <strong>0,81</strong></div><div class="tbsl-stat">G/A <strong>25</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261225/b117b7df21ab85517e8850641d26d0e42586f1991c309b9bf9de0fa292c7fbc3.webp" alt="Card de Jeovane"></div><div class="tbsl-stats-info"><h4>Jeovane · Sporting de Kumbi</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>27</strong></div><div class="tbsl-stat">Golos <strong>22</strong></div><div class="tbsl-stat">Assist. <strong>4</strong></div><div class="tbsl-stat">MVP <strong>10</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>0,81</strong></div><div class="tbsl-stat">G/A <strong>26</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/abae9ffa0eb1d300e831d0e5b82c3f7bc0f8b37c4def3b8ae41136aa538338e0.webp?format=webp&quality=low&maxsize=360,0" alt="Card de Álvaro"></div><div class="tbsl-stats-info"><h4>Álvaro · Atlético de Viana</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>25</strong></div><div class="tbsl-stat">Golos <strong>20</strong></div><div class="tbsl-stat">Assist. <strong>1</strong></div><div class="tbsl-stat">MVP <strong>3</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>0,80</strong></div><div class="tbsl-stat">G/A <strong>21</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/11184546bbafb2800672b33443197c102114c817e32f6df04bdc7af42d2c690b.webp" alt="Card de Erik"></div><div class="tbsl-stats-info"><h4>Erik · Garotos do KK</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>23</strong></div><div class="tbsl-stat">Golos <strong>18</strong></div><div class="tbsl-stat">Assist. <strong>0</strong></div><div class="tbsl-stat">MVP <strong>5</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>18</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/8c712f980161c3ddcc863a2500f43a232dc75d263a4616fee37e19696abde2b4.webp" alt="Card de Laurindo"></div><div class="tbsl-stats-info"><h4>Laurindo · Racing Ingombota</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>26</strong></div><div class="tbsl-stat">Golos <strong>17</strong></div><div class="tbsl-stat">Assist. <strong>1</strong></div><div class="tbsl-stat">MVP <strong>5</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>18</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/472b65d9d3cf983591b22c9da4edab0cd5ee1bd2d629f65e0ef42f5e489bb8a5.webp" alt="Card de Epifânio"></div><div class="tbsl-stats-info"><h4>Epifânio · Garotos do KK</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>25</strong></div><div class="tbsl-stat">Golos <strong>13</strong></div><div class="tbsl-stat">Assist. <strong>2</strong></div><div class="tbsl-stat">MVP <strong>6</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>15</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/a2bda587d506acbf3bb68f9311c94cf9ca04090a082e30f630b4998df58dd618.webp?format=webp&quality=low&maxsize=360,0" alt="Card de Seraph"></div><div class="tbsl-stats-info"><h4>Seraph · Sporting de Kumbi</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>25</strong></div><div class="tbsl-stat">Golos <strong>12</strong></div><div class="tbsl-stat">Assist. <strong>1</strong></div><div class="tbsl-stat">MVP <strong>2</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>13</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/825f59f6017e8cd7180ccca6a3825b1528df4752ce77c1889b7716548aeb17c5.webp" alt="Card de Kenny"></div><div class="tbsl-stats-info"><h4>Kenny · Garotos do KK</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>26</strong></div><div class="tbsl-stat">Golos <strong>9</strong></div><div class="tbsl-stat">Assist. <strong>0</strong></div><div class="tbsl-stat">MVP <strong>3</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>9</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/db1obrde878c73bd1bsg/66f1333b-ba5f-4f25-bbec-019a68db4252_high.webp" alt="Card de Manuel"></div><div class="tbsl-stats-info"><h4>Manuel · Sporting de Kumbi</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>25</strong></div><div class="tbsl-stat">Golos <strong>9</strong></div><div class="tbsl-stat">Assist. <strong>3</strong></div><div class="tbsl-stat">MVP <strong>4</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>12</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261005/435b3608916d4cb42f8ca3ecde3dcad9_high.webp" alt="Card de Benedito"></div><div class="tbsl-stats-info"><h4>Benedito · Maianga City</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>24</strong></div><div class="tbsl-stat">Golos <strong>8</strong></div><div class="tbsl-stat">Assist. <strong>5</strong></div><div class="tbsl-stat">MVP <strong>3</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>13</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/2026-09-23/dapn5n5e878c73825jvg/3e2739ab-6351-4a28-92d2-4c005c6af41f_high.webp" alt="Card de Messi"></div><div class="tbsl-stats-info"><h4>Messi · Sporting de Kumbi</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>12</strong></div><div class="tbsl-stat">Golos <strong>8</strong></div><div class="tbsl-stat">Assist. <strong>1</strong></div><div class="tbsl-stat">MVP <strong>3</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>9</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/2026-09-08/daflqu5e878c73aa8j80/1301d5d6-2801-4f8b-9415-785d96c80112_high.webp" alt="Card de Culler"></div><div class="tbsl-stats-info"><h4>Culler · Sporting de Kumbi</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>28</strong></div><div class="tbsl-stat">Golos <strong>7</strong></div><div class="tbsl-stat">Assist. <strong>6</strong></div><div class="tbsl-stat">MVP <strong>2</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>13</strong></div></div></div></article>
+        <article class="tbsl-stats-card"><div class="tbsl-stats-photo"><img src="https://image.cdn2.seaart.me/upload/static/20261226/546cf8b341943846e7862f83bc6b56e37632442ccfab7304422442ec2fc51257.webp" alt="Card de Z11"></div><div class="tbsl-stats-info"><h4>Z11 · Talatona City</h4><div class="tbsl-stats-grid"><div class="tbsl-stat">Jogos <strong>22</strong></div><div class="tbsl-stat">Golos <strong>5</strong></div><div class="tbsl-stat">Assist. <strong>0</strong></div><div class="tbsl-stat">MVP <strong>1</strong></div><div class="tbsl-stat">Troféu <strong>—</strong></div><div class="tbsl-stat">Média <strong>—</strong></div><div class="tbsl-stat">G/A <strong>5</strong></div></div></div></article>
+      </div>
+    </section>
+
     </div>
     <a href="https://fatimaluisaagostinho44-beep.github.io/TBSLawards/" target="_blank">
         <div class="messi">
@@ -2487,6 +2528,27 @@ document.getElementById("header").innerHTML=data;
 
 
         
+
+/* Rolagem automática dos cards individuais TBSL */
+(function(){
+ const track=document.getElementById('tbslStatsTrack');
+ if(!track) return;
+ let timer=setInterval(()=>{
+   const card=track.querySelector('.tbsl-stats-card');
+   if(!card) return;
+   const max=track.scrollWidth-track.clientWidth;
+   if(track.scrollLeft>=max-8) track.scrollTo({left:0,behavior:'smooth'});
+   else track.scrollBy({left:card.offsetWidth+15,behavior:'smooth'});
+ },4200);
+ track.addEventListener('mouseenter',()=>clearInterval(timer));
+ track.addEventListener('mouseleave',()=>{clearInterval(timer);timer=setInterval(()=>{
+   const card=track.querySelector('.tbsl-stats-card');if(!card)return;
+   const max=track.scrollWidth-track.clientWidth;
+   if(track.scrollLeft>=max-8)track.scrollTo({left:0,behavior:'smooth'});
+   else track.scrollBy({left:card.offsetWidth+15,behavior:'smooth'});
+ },4200);});
+})();
+
 </script>
 
 </body>

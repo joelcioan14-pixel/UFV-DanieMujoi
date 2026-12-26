@@ -28,11 +28,20 @@ main{max-width:1240px;margin:auto;padding:28px 16px 60px}
 .player-image{height:220px;background:linear-gradient(145deg,#34345b,#171a34);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .player-image img{width:100%;height:100%;object-fit:cover;object-position:top center}
 .nominee-info{padding:13px}.player-name{font-size:15px;font-weight:900;line-height:1.3}.club{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-top:10px}.club img{width:27px;height:27px;object-fit:contain}
-.duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}.duo-slot{height:175px;background:#10142a;border:1px dashed #8e70a6;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}.duo-slot img{width:100%;height:100%;object-fit:cover;object-position:top center}.duo-slot small{color:#9fa6c2;font-size:10px;text-align:center;padding:5px}
+.duo-carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 14px;scrollbar-width:none}
+.duo-carousel::-webkit-scrollbar{display:none}
+.duo-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.duo{height:100%}
+.duo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:11px}
+.duo-slot{height:clamp(220px,34vw,340px);background:#10142a;border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.duo-slot img{width:100%;height:100%;object-fit:contain;object-position:center}
+.duo-slot small{color:#9fa6c2;font-size:10px;text-align:center;padding:5px}
 .duo .player-image{height:auto;background:none;display:block;padding:12px 12px 0}
+.team-nominee .player-image{height:190px;padding:18px;background:linear-gradient(145deg,#34345b,#171a34)}
+.team-nominee .player-image img{object-fit:contain}
 footer{text-align:center;padding:24px;background:#0a0d1f;color:var(--muted);font-size:12px}
 @media(max-width:850px){.nominees{grid-template-columns:repeat(2,minmax(0,1fr))}.player-image{height:210px}}
-@media(max-width:420px){.nominees{gap:9px}.player-image{height:175px}.nominee-info{padding:10px}.player-name{font-size:13px}.duo-slot{height:145px}}
+@media(max-width:420px){.nominees{gap:9px}.player-image{height:175px}.nominee-info{padding:10px}.player-name{font-size:13px}.duo-slot{height:230px}.team-nominee .player-image{height:145px}}
 </style>
 </head>
 <body>
@@ -74,7 +83,7 @@ const players={
 joel:{name:"Joélcio AN",team:"Racing Ingombota",img:"https://image.cdn2.seaart.me/upload/static/20261225/a921cfe7f0d0cca6217251bd2e1ebfa2f33a87249ac935ba947b014175e866fb.webp"},
 jeovani:{name:"Jeovani Cosme",team:"Sporting Kumbi",img:"https://image.cdn2.seaart.me/upload/static/20261225/b117b7df21ab85517e8850641d26d0e42586f1991c309b9bf9de0fa292c7fbc3.webp"},
 alvaro:{name:"Alvaro dos Santos",team:"Atlético de Viana",img:"https://image.cdn2.seaart.me/upload/static/20261226/abae9ffa0eb1d300e831d0e5b82c3f7bc0f8b37c4def3b8ae41136aa538338e0.webp?format=webp&quality=low&maxsize=360,0"},
-busi:{name:"Busi",team:"Atlético de Viana",img:"https://image.cdn2.seaart.me/upload/static/20261226/abae9ffa0eb1d300e831d0e5b82c3f7bc0f8b37c4def3b8ae41136aa538338e0.webp?format=webp&quality=low&maxsize=360,0"},
+busi:{name:"Busi",team:"Atlético de Viana",img:"https://image.cdn2.seaart.me/upload/static/20261226/48918d8d798367b3fae32bd0c9dd9c9cddff7c051b9453d2dc75a8ed02bd281d.webp"},
 bengui:{name:"Bengui Pedro",team:"Talatona City",img:"https://image.cdn2.seaart.me/upload/static/20261226/b3e1d62ad0d004c7044f339f0e7bdd7a025e85a2e234c514b2c798e2381c4784.webp"},
 kenny:{name:"Kenny Paiva",team:"Garotos do KK",img:"https://image.cdn2.seaart.me/upload/static/20261226/825f59f6017e8cd7180ccca6a3825b1528df4752ce77c1889b7716548aeb17c5.webp"},
 z11:{name:"Z11l",team:"Talatona City",img:"https://image.cdn2.seaart.me/upload/static/20261226/546cf8b341943846e7862f83bc6b56e37632442ccfab7304422442ec2fc51257.webp"},
@@ -101,7 +110,7 @@ const categories=[
 ];
 const duos=[
 {name:"Joélcio AN / Laurindo",team:"Racing Ingombota",a:players.joel.img,b:"https://image.cdn2.seaart.me/upload/static/20261226/8c712f980161c3ddcc863a2500f43a232dc75d263a4616fee37e19696abde2b4.webp",combined:"https://image.cdn2.seaart.me/2026-07-05/d95d87te878c73ab39mg/6d87833e-7808-4835-8c8d-7090eba26a37.png"},
-{name:"Jeovane / Seraph",team:"Sporting Kumbi",a:"",b:players.seraph.img},
+{name:"Jeovani Cosme / João Seraph",team:"Sporting Kumbi",a:players.jeovani.img,b:players.seraph.img},
 {name:"Busi / Álvaro dos Santos",team:"Atlético de Viana",a:players.busi.img,b:players.alvaro.img},
 {name:"Erik / Epifânio",team:"Garotos do KK",a:players.erik.img,b:players.epifanio.img}
 ];
@@ -109,7 +118,26 @@ function card(p){return '<article class="nominee"><div class="player-image"><img
 function duoCard(d){const one=d.a||d.combined,two=d.b;return '<article class="nominee duo"><div class="player-image"><div class="duo-grid"><div class="duo-slot">'+(one?'<img loading="lazy" src="'+one+'" alt="Primeiro card de '+d.name+'">':'<small>Card 1</small>')+'</div><div class="duo-slot">'+(two?'<img loading="lazy" src="'+two+'" alt="Segundo card de '+d.name+'">':'<small>Card 2 · '+(d.name.split('/')[1]||'Segundo jogador').trim()+'</small>')+'</div></div></div><div class="nominee-info"><div class="player-name">'+d.name+'</div><div class="club"><img loading="lazy" src="'+teams[d.team]+'" alt=""><span>'+d.team+'</span></div></div></article>'}
 const root=document.getElementById('categorias');
 categories.forEach((cat,i)=>{const section=document.createElement('section');section.className='category';section.innerHTML='<div class="category-head"><div><span>CATEGORIA '+String(i+1).padStart(2,'0')+'</span><h2>'+cat[0]+'</h2></div></div><div class="nominees">'+cat[1].map(card).join('')+'</div>';root.appendChild(section)});
-const d=document.createElement('section');d.className='category';d.innerHTML='<div class="category-head"><div><span>CATEGORIA 10</span><h2>Prémio Dupla da Temporada</h2></div></div><div class="nominees">'+duos.map(duoCard).join('')+'</div>';root.appendChild(d);
+const d=document.createElement('section');d.className='category';d.innerHTML='<div class="category-head"><div><span>CATEGORIA 10</span><h2>Prémio Dupla da Temporada</h2></div></div><div class="duo-carousel" id="duoCarousel">'+duos.map((duo,i)=>'<div class="duo-slide" key="'+i+'">'+duoCard(duo)+'</div>').join('')+'</div>';root.appendChild(d);
+
+const bestTeams=[
+{name:"Garotos do KK",img:teams["Garotos do KK"]},
+{name:"Sporting Kumbi",img:teams["Sporting Kumbi"]},
+{name:"Atlético de Viana",img:teams["Atlético de Viana"]}
+];
+const teamSection=document.createElement('section');
+teamSection.className='category';
+teamSection.innerHTML='<div class="category-head"><div><span>CATEGORIA 11</span><h2>Melhor Equipa</h2></div></div><div class="nominees">'+bestTeams.map(t=>'<article class="nominee team-nominee"><div class="player-image"><img loading="lazy" src="'+t.img+'" alt="Emblema de '+t.name+'"></div><div class="nominee-info"><div class="player-name">'+t.name+'</div></div></article>').join('')+'</div>';
+root.appendChild(teamSection);
+
+const duoCarousel=document.getElementById('duoCarousel');
+let duoIndex=0;
+if(duoCarousel && duos.length>1){
+  setInterval(()=>{
+    duoIndex=(duoIndex+1)%duos.length;
+    duoCarousel.scrollTo({left:duoIndex*duoCarousel.clientWidth,behavior:'smooth'});
+  },4000);
+}
 </script>
 </body>
 </html>

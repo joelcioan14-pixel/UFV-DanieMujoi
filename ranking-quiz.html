@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranking do Quiz UFV</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at top,#29205f 0,#10102f 52%,#09091d 100%);color:#fff;font-family:Arial,sans-serif}
+main{width:min(900px,94%);margin:30px auto 60px}
+.hero{text-align:center;margin:28px 0}
+.hero h1{font-size:clamp(1.6rem,4vw,2.5rem);color:#f0b4e5}
+.hero p{color:#c8c4e5;margin-top:8px}
+.panel{background:#191744;border:1px solid #554b91;border-radius:18px;padding:20px;box-shadow:0 18px 50px #0005}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+button,.link{border:0;border-radius:9px;padding:11px 15px;background:#bd35a8;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;background:#11102f;border:1px solid #393468;border-radius:11px;padding:13px}
+.pos{font-size:1.2rem;font-weight:800;color:#ffc94a;text-align:center}
+.name{font-weight:700}.sub{color:#c8c4e5;font-size:.82rem;margin-top:4px}
+.points{font-weight:800;color:#ffc94a;font-size:1.1rem}
+.note{color:#c8c4e5;font-size:.9rem;line-height:1.5;margin-top:15px}
+@media(max-width:560px){main{margin-top:15px}.panel{padding:14px}.row{grid-template-columns:34px 1fr auto;padding:10px}.points{font-size:.95rem}}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<main>
+<section class="hero"><h1>RANKING GERAL — QUIZ UFV</h1><p>Os participantes com maior pontuação acumulada no Quiz UFV.</p></section>
+<section class="panel">
+<div class="toolbar"><h2>Classificação dos participantes</h2><button id="refresh">Actualizar ranking</button></div>
+<div id="ranking" class="rows"><p>A carregar classificação...</p></div>
+<p class="note">A classificação é ordenada pelos pontos acumulados em todos os níveis. Cada resposta correcta vale 5 pontos. O nível alcançado serve como critério de desempate.</p>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
+const client=createClient('https://mrakluarybddunvljwla.supabase.co','sb_publishable_gvuPXzCOVDmsKQHEi-Y17w_LeJdgjTa');
+async function loadRanking(){
+ const box=document.getElementById('ranking');
+ box.innerHTML='<p>A carregar classificação...</p>';
+ const {data,error}=await client.from('quiz_leaderboard').select('username,total_points,current_level,completed_all_levels').order('total_points',{ascending:false}).order('current_level',{ascending:false}).order('username',{ascending:true}).limit(100);
+ if(error){box.textContent='Não foi possível carregar o ranking neste momento.';return;}
+ if(!data||!data.length){box.textContent='Ainda não existem participantes classificados.';return;}
+ box.innerHTML='';
+ data.forEach((player,index)=>{
+  const row=document.createElement('div');row.className='row';
+  const pos=document.createElement('div');pos.className='pos';pos.textContent='#'+(index+1);
+  const name=document.createElement('div');name.innerHTML='<div class="name"></div><div class="sub"></div>';
+  name.querySelector('.name').textContent=player.username;
+  name.querySelector('.sub').textContent='Nível '+player.current_level+(player.completed_all_levels?' • 10 níveis concluídos':'');
+  const points=document.createElement('div');points.className='points';points.textContent=player.total_points+' pts';
+  row.append(pos,name,points);box.appendChild(row);
+ });
+}
+document.getElementById('refresh').addEventListener('click',loadRanking);
+loadRanking();
+fetch('header.html').then(r=>r.text()).then(html=>{document.getElementById('header').innerHTML=html;}).catch(()=>{});
+</script>
+</body>
+</html>

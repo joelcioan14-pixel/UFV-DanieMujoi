@@ -22,6 +22,13 @@ h3{font:600 1.05rem 'Oswald',sans-serif}
 .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 label{display:block;font-size:.9rem;color:#ddd8f5;margin:12px 0 6px}
 input{width:100%;padding:13px 14px;border:1px solid #665b9c;border-radius:10px;background:#0e0d2b;color:#fff;font-size:1rem;outline:none}
+.password-wrap{display:flex;gap:8px;align-items:stretch}
+.password-wrap input{flex:1;min-width:0}
+.password-toggle{padding:0 13px;background:#37316e;border:1px solid #7569b2;white-space:nowrap}
+.google-btn{width:100%;background:#fff;color:#242424;border:1px solid #ddd;margin-top:12px}
+.google-btn:hover{background:#f1f1f1;color:#171717}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:14px 0}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#514a80;flex:1}
 input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #bd35a833}
 button,.button-link{border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer;background:var(--magenta);color:white;font-size:.95rem;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 button:hover,.button-link:hover{background:var(--pink);transform:translateY(-1px)}
@@ -72,25 +79,29 @@ a{color:#f5a7e7}
 
   <section id="authPanel" class="panel">
     <h2>Entra ou cria a tua conta</h2>
-    <p class="muted">O teu progresso e os teus pontos ficam guardados na tua conta. Para criar conta, precisas de nome de utilizador, e-mail e palavra-passe. Depois, podes entrar apenas com nome de utilizador e palavra-passe.</p>
+    <p class="muted">O teu progresso e os teus pontos ficam guardados na tua conta. Podes criar conta com e-mail e palavra-passe ou continuar com Google.</p>
     <div class="auth-grid">
       <form id="loginForm">
         <h3>Iniciar sessão</h3>
         <label for="loginUsername">Nome de utilizador</label>
-        <input id="loginUsername" autocomplete="username" minlength="3" maxlength="24" required>
+        <input id="loginUsername" autocomplete="username" maxlength="40" required>
         <label for="loginPassword">Palavra-passe</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required>
+        <div class="password-wrap"><input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required><button class="password-toggle" type="button" data-toggle-password="loginPassword" aria-label="Mostrar palavra-passe">Mostrar</button></div>
         <div class="form-actions"><button type="submit">Entrar</button></div>
       </form>
       <form id="signupForm">
         <h3>Criar conta</h3>
         <label for="signupUsername">Nome de utilizador</label>
-        <input id="signupUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" required>
+        <input id="signupUsername" autocomplete="username" minlength="1" maxlength="40" required placeholder="O nome que aparecerá no ranking">
         <label for="signupEmail">E-mail</label>
         <input id="signupEmail" type="email" autocomplete="email" required>
         <label for="signupPassword">Palavra-passe (mínimo 8 caracteres)</label>
-        <input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="password-wrap"><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required><button class="password-toggle" type="button" data-toggle-password="signupPassword">Mostrar</button></div>
+        <label for="signupPasswordConfirm">Confirmar palavra-passe</label>
+        <div class="password-wrap"><input id="signupPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required><button class="password-toggle" type="button" data-toggle-password="signupPasswordConfirm">Mostrar</button></div>
         <div class="form-actions"><button type="submit">Criar conta</button></div>
+        <div class="auth-divider">ou</div>
+        <button id="googleSignupBtn" class="google-btn" type="button"><span aria-hidden="true">G</span> Continuar com Google</button>
       </form>
     </div>
     <div id="authMessage" class="notice hidden" role="status"></div>
@@ -184,27 +195,63 @@ byId('loginForm').addEventListener('submit', async (event) => {
   } finally { button.disabled = false; }
 });
 
+document.querySelectorAll('[data-toggle-password]').forEach((toggle) => {
+  toggle.addEventListener('click', () => {
+    const input = byId(toggle.dataset.togglePassword);
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    toggle.textContent = reveal ? 'Ocultar' : 'Mostrar';
+    toggle.setAttribute('aria-label', reveal ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe');
+  });
+});
+
+byId('googleSignupBtn').addEventListener('click', async () => {
+  const button = byId('googleSignupBtn');
+  button.disabled = true;
+  try {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo }
+    });
+    if (error) throw error;
+  } catch (error) {
+    setAuthMessage(error.message || 'Não foi possível iniciar o acesso com Google.', 'error');
+    button.disabled = false;
+  }
+});
+
 byId('signupForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = event.currentTarget.querySelector('button[type="submit"]');
-  button.disabled = true;
-  const username = byId('signupUsername').value.trim().toLowerCase();
+  const username = byId('signupUsername').value.trim();
   const email = byId('signupEmail').value.trim();
   const password = byId('signupPassword').value;
+  const confirmPassword = byId('signupPasswordConfirm').value;
+  if (!username || [...username].length > 40) {
+    setAuthMessage('O nome de utilizador deve conter entre 1 e 40 caracteres.', 'error');
+    return;
+  }
+  if (password !== confirmPassword) {
+    setAuthMessage('As palavras-passe não coincidem.', 'error');
+    byId('signupPasswordConfirm').focus();
+    return;
+  }
+  button.disabled = true;
   try {
     const { data, error } = await supabase.auth.signUp({
-      email: email,
-      password: password,
-      options: { data: { username: username }, emailRedirectTo: window.location.href }
+      email,
+      password,
+      options: { data: { username }, emailRedirectTo: window.location.origin + window.location.pathname }
     });
     if (error) throw error;
     if (data.session) {
-      setAuthMessage('Conta criada. Bem-vindo ao Quiz UFV!', 'success');
+      setAuthMessage('Conta criada com sucesso. Bem-vindo ao Quiz UFV!', 'success');
     } else {
-      setAuthMessage('Conta criada. Confirma o endereço de e-mail através da mensagem enviada e depois entra com o teu nome de utilizador e palavra-passe.', 'success');
+      setAuthMessage('O pedido de criação foi recebido. Se a confirmação por e-mail estiver activa no Supabase, será necessário confirmá-lo antes de entrar.', 'success');
     }
   } catch (error) {
-    setAuthMessage(error.message || 'Não foi possível criar a conta. Verifica se o nome de utilizador já existe.', 'error');
+    setAuthMessage(error.message || 'Não foi possível criar a conta. Verifica se o e-mail ou nome de utilizador já estão em uso.', 'error');
   } finally { button.disabled = false; }
 });
 

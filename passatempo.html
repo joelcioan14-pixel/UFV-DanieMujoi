@@ -254,7 +254,7 @@ async function loadProgress() {
 }
 
 byId('startBtn').addEventListener('click', startQuiz);
-byId('retryBtn').addEventListener('click', startQuiz);
+byId('retryBtn').onclick = startQuiz;
 
 async function startQuiz() {
   byId('startBtn').disabled = true;
@@ -325,7 +325,7 @@ async function submitAnswer(label, chosenButton) {
     if (!result.correct) chosenButton.classList.add('wrong');
 
     sessionData.score = result.attempt_score;
-    byId('attemptPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;
+    byId('attemptPoints').textContent = result.attempt_score;
     byId('totalPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;
     byId('sessionScore').textContent = result.attempt_score + '/100 pontos nesta tentativa';
 

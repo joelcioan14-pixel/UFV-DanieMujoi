@@ -39,7 +39,7 @@ const client=createClient('https://mrakluarybddunvljwla.supabase.co','sb_publish
 async function loadRanking(){
  const box=document.getElementById('ranking');
  box.innerHTML='<p>A carregar classificação...</p>';
- const {data,error}=await client.from('quiz_leaderboard').select('username,total_points,current_level,completed_all_levels').order('total_points',{ascending:false}).order('current_level',{ascending:false}).order('username',{ascending:true}).limit(100);
+ const {data,error}=await client.rpc('get_quiz_leaderboard');
  if(error){box.textContent='Não foi possível carregar o ranking neste momento.';return;}
  if(!data||!data.length){box.textContent='Ainda não existem participantes classificados.';return;}
  box.innerHTML='';

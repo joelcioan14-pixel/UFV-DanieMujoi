@@ -164,7 +164,13 @@ const clearQuestionTimer = () => {
   if (questionTimerInterval) clearInterval(questionTimerInterval);
   questionTimerInterval = null;
 };
-const questionTimeLimit = (level) => Number(level) <= 2 ? 10 : 7;
+const questionTimeLimit = (level) => {
+  const currentLevel = Number(level);
+  if (currentLevel <= 2) return 10;
+  if (currentLevel <= 5) return 7;
+  if (currentLevel <= 9) return 5;
+  return 4;
+};
 
 const byId = (id) => document.getElementById(id);
 function showMessage(id, message, type) {

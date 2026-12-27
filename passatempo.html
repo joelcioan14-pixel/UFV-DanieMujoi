@@ -3,1076 +3,404 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Quiz Online</title>
-
+<title>Quiz UFV | Universo do Futebol Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700;800&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-
-    @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Roboto+Slab:wght@100..900&display=swap');
-    
-
-
-*{
-        margin:0;
-            padding:0;
-                box-sizing:border-box;
-}
-
-body{
-        background; #19144A;
-            font-family:Arial, sans-serif;
-                color:white;
-                    transition:0.5s;
-}
-
-main{
-    background-color: darkblue
-        width:90%;
-        max-width:800px;
-        margin:auto;
-        padding:20px;
-}
-
-h1{
-        font-family: roboto slab;
-        text-align:center;
-            margin-bottom:20px;
-}
-
-#instrucoes{
-        background:gold;
-        color:purple;
-        padding:15px;
-        border-radius:10px;
-        margin-bottom:20px;
-        text-align:center;
-        font-family: oswald;
-        font-weight:bold;
-}
-
-.questoes{
-        background:#7a378b;
-            padding:20px;
-                border-radius:10px;
-}
-
-h2{
-        margin-bottom:20px;
-}
-
-ol{
-        list-style-type:upper-alpha;
-            padding-left:25px;
-}
-
-ol li{
-        margin:10px 0;
-            padding:12px;
-                background:#ffffff22;
-                    border-radius:8px;
-                        cursor:pointer;
-                            transition:0.3s;
-}
-
-ol li:hover{
-        background:#6495ED;
-}
-
-#progresso{
-        margin-top:20px;
-            text-align:center;
-                font-size:18px;
-}
-
-#pontuacao{
-        margin-top:10px;
-            text-align:center;
-                font-size:18px;
-                    color:gold;
-}
-
-#nivel{
-        margin-top:10px;
-            text-align:center;
-                font-size:18px;
-                    color:#00ffcc;
-}
-
-#resultado{
-        text-align:center;
-            margin-top:20px;
-                font-size:22px;
-}
-
-#title {
-    display: flex;
-}
-
-#title img {
-     height: 100px;
-}
-
+:root{--bg:#10102f;--panel:#191744;--panel2:#24205b;--magenta:#bd35a8;--pink:#e14bc3;--gold:#ffc94a;--text:#fff;--muted:#c8c4e5;--green:#20a76b;--red:#d94359}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at top,#29205f 0,#10102f 48%,#09091d 100%);color:var(--text);font-family:Arial,sans-serif}
+main{width:min(960px,94%);margin:28px auto 60px}
+.hero{display:flex;align-items:center;gap:16px;justify-content:center;margin-bottom:22px;text-align:center}
+.hero img{width:76px;height:76px;object-fit:contain}
+.hero h1{font:800 clamp(1.5rem,4vw,2.4rem) 'Roboto Slab',serif;letter-spacing:1px}
+.hero p{color:var(--muted);margin-top:5px}
+.panel{background:linear-gradient(145deg,#1c194b,#141337);border:1px solid #554b91;border-radius:18px;padding:22px;box-shadow:0 18px 50px #0005;margin-bottom:20px}
+h2{font:700 1.3rem 'Roboto Slab',serif;margin-bottom:14px}
+h3{font:600 1.05rem 'Oswald',sans-serif}
+.muted{color:var(--muted);line-height:1.55}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label{display:block;font-size:.9rem;color:#ddd8f5;margin:12px 0 6px}
+input{width:100%;padding:13px 14px;border:1px solid #665b9c;border-radius:10px;background:#0e0d2b;color:#fff;font-size:1rem;outline:none}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #bd35a833}
+button,.button-link{border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer;background:var(--magenta);color:white;font-size:.95rem;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover,.button-link:hover{background:var(--pink);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.secondary,.button-link.secondary{background:#37316e;border:1px solid #7569b2}
+button.secondary:hover,.button-link.secondary:hover{background:#49418c}
+.form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.notice{padding:12px 14px;border-radius:10px;background:#29245d;color:#f1eaff;margin-top:14px;line-height:1.45}
+.notice.error{background:#5b2035}.notice.success{background:#164d3c}
+.hidden{display:none!important}
+.userbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.userbar strong{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#0f0e2d;border:1px solid #4a427f;padding:13px;border-radius:12px;text-align:center}
+.stat span{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px}
+.stat strong{font:700 1.45rem 'Oswald',sans-serif;color:var(--gold)}
+.progress-track{height:9px;background:#0d0c29;border-radius:99px;overflow:hidden;margin:12px 0 18px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--magenta),var(--gold));transition:width .25s}
+.question-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:.78rem;color:#f6dff5;background:#49215a;border:1px solid #85407d;padding:5px 9px;border-radius:99px}
+#questionText{font:700 clamp(1.15rem,3vw,1.55rem) 'Roboto Slab',serif;line-height:1.45;margin-bottom:20px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;background:#29245d;border:1px solid #4e4788;padding:14px;line-height:1.4;min-height:58px}
+.option .letter{flex:0 0 27px;height:27px;border-radius:8px;background:#4d347b;display:grid;place-items:center;color:#fff;font-weight:800}
+.option.correct{background:#14583f;border-color:#35c98b}
+.option.wrong{background:#682638;border-color:#ed6478}
+.feedback{padding:14px;border-radius:12px;margin-top:16px;line-height:1.55;background:#28245c}
+.feedback.good{background:#14583f}.feedback.bad{background:#682638}
+.explanation{color:#e9e4fa;margin-top:7px;font-size:.94rem}
+.question-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+#leaderboardRows{display:flex;flex-direction:column;gap:8px}
+.rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:#11102f;border:1px solid #393468;padding:11px 13px;border-radius:10px}
+.rank-pos{font:700 1.1rem 'Oswald',sans-serif;color:var(--gold);text-align:center}
+.rank-name{font-weight:700}.rank-sub{font-size:.8rem;color:var(--muted);margin-top:3px}
+.rank-points{font:700 1.15rem 'Oswald',sans-serif;color:var(--gold);text-align:right}
+.small{font-size:.82rem;color:var(--muted)}
+a{color:#f5a7e7}
+@media(max-width:650px){main{width:94%;margin-top:18px}.panel{padding:16px}.auth-grid{grid-template-columns:1fr}.options{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px 5px}.stat strong{font-size:1.2rem}.hero img{width:60px;height:60px}}
 </style>
 </head>
-
 <body>
-
+<div id="header"></div>
 <main>
+  <section class="hero">
+    <img src="https://image.cdn2.seaart.me/2026-06-27/d9034dde878c7383j5og/0a30fd4a-e1ac-444c-9f11-812c3b2f9438.png" alt="Logo UFV">
+    <div><h1>QUIZ UFV</h1><p>Conhecimento, história e paixão pelo futebol.</p></div>
+  </section>
 
-    <div id="title">
-<img src="https://image.cdn2.seaart.me/2026-06-27/d9034dde878c7383j5og/0a30fd4a-e1ac-444c-9f11-812c3b2f9438.png" alt="Logo da UFV">
-<h1>QUIZ ONLINE</h1>
+  <section id="authPanel" class="panel">
+    <h2>Entra ou cria a tua conta</h2>
+    <p class="muted">O teu progresso e os teus pontos ficam guardados na tua conta. Para criar conta, precisas de nome de utilizador, e-mail e palavra-passe. Depois, podes entrar apenas com nome de utilizador e palavra-passe.</p>
+    <div class="auth-grid">
+      <form id="loginForm">
+        <h3>Iniciar sessão</h3>
+        <label for="loginUsername">Nome de utilizador</label>
+        <input id="loginUsername" autocomplete="username" minlength="3" maxlength="24" required>
+        <label for="loginPassword">Palavra-passe</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required>
+        <div class="form-actions"><button type="submit">Entrar</button></div>
+      </form>
+      <form id="signupForm">
+        <h3>Criar conta</h3>
+        <label for="signupUsername">Nome de utilizador</label>
+        <input id="signupUsername" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]{3,24}" required>
+        <label for="signupEmail">E-mail</label>
+        <input id="signupEmail" type="email" autocomplete="email" required>
+        <label for="signupPassword">Palavra-passe (mínimo 8 caracteres)</label>
+        <input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="form-actions"><button type="submit">Criar conta</button></div>
+      </form>
+    </div>
+    <div id="authMessage" class="notice hidden" role="status"></div>
+  </section>
+
+  <section id="appPanel" class="hidden">
+    <div class="panel">
+      <div class="userbar">
+        <div>Participante: <strong id="currentUsername">—</strong></div>
+        <div class="form-actions"><a class="button-link secondary" href="ranking-quiz.html">Ver ranking geral</a><button id="logoutBtn" class="secondary" type="button">Sair</button></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Nível actual</span><strong id="levelValue">1</strong></div>
+        <div class="stat"><span>Pontos acumulados</span><strong id="totalPoints">0</strong></div>
+        <div class="stat"><span>Pontos nesta tentativa</span><strong id="attemptPoints">0</strong></div>
+      </div>
+      <p class="muted">Cada nível tem 20 perguntas. Cada resposta certa vale 5 pontos. Para avançar, precisas de acertar pelo menos 10 perguntas (50%).</p>
+      <div class="form-actions"><button id="startBtn" type="button">Começar / Continuar nível</button></div>
+      <div id="gameMessage" class="notice hidden" role="status"></div>
     </div>
 
-<div id="instrucoes">
-Responda corretamente e consiga pelo menos 150 pontos para avançar de nível.
-</div>
+    <section id="gamePanel" class="panel hidden">
+      <div class="userbar"><h2 id="levelHeading">Nível 1</h2><span class="small" id="questionCounter">Pergunta 1 de 20</span></div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="question-meta"><span class="chip" id="categoryChip">História</span><span class="chip" id="regionChip">Europa</span><span class="chip" id="yearChip">Época</span></div>
+      <h3 id="questionText"></h3>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
+    </section>
 
-<div class="questoes">
+    <section id="finishPanel" class="panel hidden">
+      <h2 id="finishTitle">Resultado do nível</h2>
+      <p id="finishText" class="muted"></p>
+      <div class="form-actions"><button id="retryBtn" type="button">Continuar</button><a class="button-link secondary" href="ranking-quiz.html">Consultar ranking</a></div>
+    </section>
 
-<h2>
-<span id="numQuestao"></span>
- -
- <span id="pergunta"></span>
- </h2>
+    <section class="panel" id="rankingPreview">
+      <div class="userbar"><h2>Ranking geral do Quiz</h2><button id="refreshRankingBtn" class="secondary" type="button">Actualizar</button></div>
+      <div id="leaderboardRows"><p class="muted">A carregar classificação...</p></div>
+      <p class="small" style="margin-top:12px">A classificação é ordenada pelos pontos acumulados no servidor.</p>
+    </section>
+  </section>
+</main>
 
- <ol>
- <li id="a"></li>
- <li id="b"></li>
- <li id="c"></li>
- <li id="d"></li>
- <li id="e"></li>
- <li id="f"></li>
- </ol>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
 
- </div>
+const SUPABASE_URL = 'https://mrakluarybddunvljwla.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_gvuPXzCOVDmsKQHEi-Y17w_LeJdgjTa';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const FUNCTIONS_URL = SUPABASE_URL + '/functions/v1';
+const labels = ['A','B','C','D','E','F','G','H'];
+let currentUser = null;
+let sessionData = null;
+let questionIndex = 0;
+let selected = false;
 
- <div id="progresso">
- Questão <span id="numero"></span> de <span id="total"></span>
- </div>
+const byId = (id) => document.getElementById(id);
+function showMessage(id, message, type) {
+  const el = byId(id);
+  el.textContent = message;
+  el.className = 'notice' + (type ? ' ' + type : '');
+  el.classList.remove('hidden');
+}
+function hide(id) { byId(id).classList.add('hidden'); }
+function setAuthMessage(message, type) { showMessage('authMessage', message, type); }
 
- <div id="pontuacao">
- Pontos: <span id="pontos">0</span>
- </div>
+async function loginWithUsername(username, password) {
+  const res = await fetch(FUNCTIONS_URL + '/quiz-auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+    body: JSON.stringify({ username: username, password: password })
+  });
+  const payload = await res.json();
+  if (!res.ok || !payload.session) throw new Error(payload.error || 'Não foi possível iniciar sessão.');
+  const { error } = await supabase.auth.setSession(payload.session);
+  if (error) throw error;
+  return payload.user;
+}
 
- <div id="nivel">
- Nível: <span id="nivelAtual">1</span>
- </div>
+byId('loginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  try {
+    await loginWithUsername(byId('loginUsername').value.trim(), byId('loginPassword').value);
+    setAuthMessage('Sessão iniciada com sucesso.', 'success');
+  } catch (error) {
+    setAuthMessage(error.message || 'Credenciais inválidas.', 'error');
+  } finally { button.disabled = false; }
+});
 
- <div id="resultado"></div>
-
- </main>
-
- <script>
-
-const nivel1 = [
-
-    {
-        numQuestao:1,
-        pergunta:"Quem foi o melhor jogador da UEFA Champions League 2021/22",
-        alternativas:["Lionel Messi","Kevin De Bruyne","Ngolo Kante","Karim Benzema","Vini jr","Kylian Mbappe"],
-        correta:"Karim Benzema"
-    },
-
-    {
-        numQuestao:2,
-        pergunta:"Em que ano o Brasil venceu o primeiro título da Copa do Mundo",
-        alternativas:["1930","1934","1950","1958","1962","1970"],
-        correta:"1958"
-    },
-
-    {
-        numQuestao:3,
-        pergunta:"Em que Club Neymar jogou antes do FC Barcelona?",
-        alternativas:["Aston Villa","Santos","Bahia","PSG","Palmeiras","Gremio"],
-        correta:"Santos"
-    },
-
-    {
-        numQuestao:4,
-        pergunta:"Qual clube venceu a UEFA Champions League 2003/04",
-        alternativas:["Chelsea","Arsenal","AS Mónaco","Real Madrid","Bayern","FC Porto"],
-        correta:"FC Porto"
-    },
-
-    {
-        numQuestao:5,
-        pergunta:"Que seleção venceu a Copa Áfricana 2021",
-        alternativas:["Egipto","Camarões","Argélia","Senegal","Nigéria","Angola"],
-        correta:"Senegal"
-    },
-
-    {
-        numQuestao:6,
-        pergunta:"Quem é o maior artilheiro da história da Seleção Espanhola",
-        alternativas:["Fernando Morientes","David Villa","Mikel Oyarzabal","Raúl","Telmo Zarra","Alvaro Morata"],
-        correta:"David Villa"
-    },
-
-    {
-        numQuestao:7,
-        pergunta:"Quantos títulos da Copa libertadores da América tem o CA Independiente?",
-        alternativas:["4","5","6","7","8","9"],
-        correta:"7"
-    },
-
-    {
-        numQuestao:8,
-        pergunta:"Quem foi o melhor jogador do Euro 2012",
-        alternativas:["Villa","Iniesta","Torres","Xavi","Pedro","David Silva"],
-        correta:"Iniesta"
-    },
-
-    {
-        numQuestao:9,
-        pergunta:"Quem é o treinador com mais títulos da história da Premier League?",
-        alternativas:["Pep Guardiola","Carlo Ancellotti","Alex Fegusson","Arsene Wenger","Kenny Dalglish","Jose Mourinho"],
-        correta:"Alex Fergusson"
-    },
-
-    {
-        numQuestao:10,
-        pergunta:"Em que época o FC Barcelona venceu o primeiro título da UEFA Champions League?",
-        alternativas:["1985/86","1990/91","1999/00","2004/05","2005/06","2008/09"],
-        correta:"1990/91"
-    },
-
-    {
-        numQuestao:11,
-        pergunta:"Em Que club Inglês jogou Luka Modric antes do Real Madrid?",
-        alternativas:["Blackburn","Everton","Tottenham","Queens Park Rangers","Burnley","Sunderland"],
-        correta:"Tottenham"
-    },
-
-    {
-        numQuestao:12,
-        pergunta:"Qual país venceu a Copa do Mundo 1998?",
-        alternativas:["Alemanha","Brasil","Itália","França","Portugal","Argentina"],
-        correta:"França"
-    },
-
-    {
-        numQuestao:13,
-        pergunta:"Quem venceu a Libertadores 2019?",
-        alternativas:["River Plate","Boca Juniors","Flamengo","Palmeiras","Fluminense","Grêmio"],
-        correta:"Flamengo"
-    },
-
-    {
-        numQuestao:14,
-        pergunta:"Quem é o maior artilheiro da história da UEFA Europa League?",
-        alternativas:["Clarence Seedorf","Pierre Emerick Aubameyang","Aritz Aduriz","Kevin Keegan","Radamel Falcão","Cristiano Ronaldo"],
-        correta:"Pierre Emerick Aubameyang"
-    },
-
-    {
-        numQuestao:15,
-        pergunta:"Quem foi o artilheiro da Copa do Mundo 2018?",
-        alternativas:["Lionel Messi","Kylian Mbappé","Harry Kane","Giroud","Antoine Griezmann","Poul Pogba"],
-        correta:"Harry Kane"
-    },
-
-    {
-        numQuestao:16,
-        pergunta:"Em Que club Karim Benzema jogou antes do Real Madrid?",
-        alternativas:["Al Hilal","Olimpique Lyon","Al Itthiad","Olimlique Marselha","Al Nassr","Cannes"],
-        correta:"Olimpique Lyon"
-    },
-
-    {
-        numQuestao:17,
-        pergunta:"Que estádio Europeu é conhecido como o teatro dos Sonhos?",
-        alternativas:["Wembley","Old Traford","Santiago Bernabéu","Anfield Road","Stamford Bridge","Spotfy Camp Nou"],
-        correta:"Old Traford"
-    },
-
-    {
-        numQuestao:18,
-        pergunta:"Que sekecao venceu a CAN 2015",
-        alternativas:["Argelia","Camarões","Egipto","Ghana","Marrocos","Nigéria"],
-        correta:"Ghana"
-    },
-
-    {
-        numQuestao:19,
-        pergunta:"Quantos Títulos da Ligue 1 tem o PSG?",
-        alternativas:["7","8","10","14","17","26"],
-        correta:"14"
-    },
-
-    {
-        numQuestao:20,
-        pergunta:"Quem treinou a Alemanha na conquista do Mundial de 2014?",
-        alternativas:["Joachim Low","Hansi Flick","Jürgen Klismann","Julian Nagglesman","Thomas Tuchel","Bert Vogts"],
-        correta:"Kaka"
+byId('signupForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  const username = byId('signupUsername').value.trim().toLowerCase();
+  const email = byId('signupEmail').value.trim();
+  const password = byId('signupPassword').value;
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: { data: { username: username }, emailRedirectTo: window.location.href }
+    });
+    if (error) throw error;
+    if (data.session) {
+      setAuthMessage('Conta criada. Bem-vindo ao Quiz UFV!', 'success');
+    } else {
+      setAuthMessage('Conta criada. Confirma o endereço de e-mail através da mensagem enviada e depois entra com o teu nome de utilizador e palavra-passe.', 'success');
     }
+  } catch (error) {
+    setAuthMessage(error.message || 'Não foi possível criar a conta. Verifica se o nome de utilizador já existe.', 'error');
+  } finally { button.disabled = false; }
+});
 
-];
+byId('logoutBtn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  currentUser = null;
+  sessionData = null;
+  byId('authPanel').classList.remove('hidden');
+  byId('appPanel').classList.add('hidden');
+  byId('gamePanel').classList.add('hidden');
+  byId('finishPanel').classList.add('hidden');
+});
 
-const nivel2 = [
+supabase.auth.onAuthStateChange(async (_event, session) => {
+  if (session?.user) await showApp(session.user);
+});
 
-    {
-        numQuestao:1,
-        pergunta:"Quem foi o primeiro clube a vence a Liga Europa/Taça UEFA?",
-        alternativas:["Borrussia Monchengladbach","Sevilla","Frankfurt","Feyenoord","Tottenham","Liverpool"],
-        correta:"Tottenham"
-    },
+async function showApp(user) {
+  currentUser = user;
+  const { data: profile } = await supabase.from('profiles').select('username').eq('id', user.id).single();
+  byId('currentUsername').textContent = profile?.username || 'Participante';
+  byId('authPanel').classList.add('hidden');
+  byId('appPanel').classList.remove('hidden');
+  await loadProgress();
+  await refreshRanking();
+}
 
-    {
-        numQuestao:2,
-        pergunta:"Quem venceu a Bola de Ouro 2003",
-        alternativas:["Baggio","Schevchenko","Ronaldo Fenômeno","Pavel Nedved","Ronaldinho Gaúcho","Michel Owen"],
-        correta:"Pavel Nedved"
-    },
-
-    {
-        numQuestao:3,
-        pergunta:"Quem venceu a Serie A Italiana 2022/23?",
-        alternativas:["Milan","Inter","Napoli","Roma","Lazio","Juventus"],
-        correta:"Napoli"
-    },
-
-    {
-        numQuestao:4,
-        pergunta:"Qual foi o clube europeu de Juninho Pernambucano?",
-        alternativas:["PSG","Marseille","Lyon","AS Roma","Arsenal","Liverpool"],
-        correta:"Lyon"
-    },
-
-    {
-        numQuestao:5,
-        pergunta:"Quem venceu a FA Cup 2023/24?",
-        alternativas:["City","Liverpool","United","Chelsea","Arsenal","Newcastle"],
-        correta:"Manchester United"
-    },
-
-    {
-        numQuestao:6,
-        pergunta:"Quem foi o lider em Assistência da Premier League 2020/21?",
-        alternativas:["Salah","Kane","Phil Foden","Arnold","Kevin De Bruynne","Bruno Fernandes"],
-        correta:"Kane"
-    },
-
-    {
-        numQuestao:7,
-        pergunta:"Qual clube revelou Cristiano Ronaldo?",
-        alternativas:["Porto","Benfica","Sporting","Braga","Boavista","Nacional"],
-        correta:"Sporting"
-    },
-
-    {
-        numQuestao:8,
-        pergunta:"Quem Venceu a Copa do Mundo em 1990",
-        alternativas:["Brasil","Alemanha","Argentina","Holanda","França","Espanha"],
-        correta:"Alemanha"
-    },
-
-    {
-        numQuestao:9,
-        pergunta:"Em que club Alemão Edin Dzeko Jogou na Temporada 2008/09",
-        alternativas:["Dortmund","Wolfsburg","Bayern","Leipzig","Frankfurt","Stuttgart"],
-        correta:"Wolfsburg"
-    },
-
-    {
-        numQuestao:10,
-        pergunta:"Quem foi o Artilheiro do Inter da Conquista da UEFA Champions League 2009/10",
-        alternativas:["Samuel Eto'o","Adriano Imperador","Zlatan Ibrahimovic","Diego Milito","Wesley Sneidjer","Mario Balotelli"],
-        correta:"Diego Milito"
-    },
-
-    {
-        numQuestao:11,
-        pergunta:"Qual é o jogador Nigeriano com mais golos na história da Copa do Mundo",
-        alternativas:["Odion Ighalo","Ahmed Musa","Vitor Moses","Emmanuel Amunike","Rashid Yekini","John Obi Mikel"],
-        correta:"Ahmed Musa"
-    },
-
-    {
-        numQuestao:12,
-        pergunta:"Quem venceu a Copa do Mundo 1998?",
-        alternativas:["Brasil","França","Itália","Alemanha","Croácia","Holanda"],
-        correta:"França"
-    },
-
-    {
-        numQuestao:13,
-        pergunta:"Quem foi o melhor jogador da Copa Africana 2017?",
-        alternativas:["Vicent Aboubakar","Mohammed Salah","Christian Atsu","Christian Bassagog","Benjamin Moukandjo","Aubameyang"],
-        correta:"Christian Bassagog"
-    },
-
-    {
-        numQuestao:14,
-        pergunta:"Quem venceu a Copa do Mundo 1986?",
-        alternativas:["Brasil","Argentina","Alemanha","França","Itália","Uruguai"],
-        correta:"Argentina"
-    },
-
-    {
-        numQuestao:15,
-        pergunta:"Quem venceu o Euro 2004?",
-        alternativas:["Portugal","Grécia","Alemanha","França","Espanha","Itália"],
-        correta:"Grécia"
-    },
-
-    {
-        numQuestao:16,
-        pergunta:"Que jogador venceu a Chuteira de Ouro 2019/20",
-        alternativas:["Cristiano Ronaldo","Lewandowski","Harry Kane","Kylian Mbappé","Lionel Messi","Ciro Immobile"],
-        correta:"Ciro Immobile"
-    },
-
-    {
-        numQuestao:17,
-        pergunta:"Quem foi o melhor Guarda Redes da La Liga 2013/14?",
-        alternativas:["Vitor Valdes","Casillas","Thibiut Courtois","K.Navas","Claudio Bravo","Dudo Aouate"],
-        correta:"K.Navas"
-    },
-
-    {
-        numQuestao:18,
-        pergunta:"Quem venceu a Libertadores 2022?",
-        alternativas:["Flamengo","Palmeiras","River","Boca","Athletico","Corinthians"],
-        correta:"Flamengo"
-    },
-
-    {
-        numQuestao:19,
-        pergunta:"Quantos títulos da FA Cup tem Manchester United?",
-        alternativas:["11","12","13","14","20","7"],
-        correta:"13"
-    },
-
-    {
-        numQuestao:20,
-        pergunta:"Quem foi o Capitão da Alemanha na Copa do Mundo 2014?",
-        alternativas:["Manuel Nouer","Bastian Schweinsteiger","Thomas Muller","Philip Lham","Miroslav Klose","Sami Khedira"],
-        correta:"Philip Lham"
+async function api(action, extra) {
+  const { data, error } = await supabase.functions.invoke('quiz-api', { body: Object.assign({ action: action }, extra || {}) });
+  if (error) {
+    let message = error.message || 'Erro de comunicação com o servidor.';
+    if (error.context && typeof error.context.json === 'function') {
+      try { const detail = await error.context.json(); message = detail.error || message; } catch (_) {}
     }
+    throw new Error(message);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
 
-];
+async function loadProgress() {
+  const { data, error } = await supabase.from('user_progress').select('current_level,total_points,completed_all_levels').eq('user_id', currentUser.id).single();
+  if (error || !data) return;
+  byId('levelValue').textContent = data.current_level;
+  byId('totalPoints').textContent = data.total_points;
+  if (data.completed_all_levels) showMessage('gameMessage', 'Concluíste os 10 níveis. Continua a somar pontos para subir no ranking!', 'success');
+}
 
- const nivel3 = [
+byId('startBtn').addEventListener('click', startQuiz);
+byId('retryBtn').addEventListener('click', startQuiz);
 
-    {
-        numQuestao:1,
-        pergunta:"Quem usou o dorsal 5 do FC Bayern 2015/16?",
-        alternativas:["Tolisso","Javi Martinez","Joshua Kimmich","Sebastian Rode","Benjamin Pavard","Medih Benatia"],
-        correta:"Benjamin Pavard"
-    },
+async function startQuiz() {
+  byId('startBtn').disabled = true;
+  byId('retryBtn').disabled = true;
+  hide('gameMessage'); hide('finishPanel');
+  try {
+    sessionData = await api('start');
+    questionIndex = Number(sessionData.answered_count || 0);
+    byId('levelValue').textContent = sessionData.level;
+    byId('totalPoints').textContent = sessionData.total_points;
+    byId('attemptPoints').textContent = sessionData.score;
+    byId('gamePanel').classList.remove('hidden');
+    renderQuestion();
+    if (sessionData.resumed) showMessage('gameMessage', 'A tua tentativa anterior foi recuperada. Continua de onde paraste.', 'success');
+  } catch (error) {
+    byId('gamePanel').classList.add('hidden');
+    showMessage('gameMessage', error.message, 'error');
+  } finally {
+    byId('startBtn').disabled = false;
+    byId('retryBtn').disabled = false;
+  }
+}
 
-    {
-        numQuestao:2,
-        pergunta:"Quem usou o dorsal 9 da Inglaterra na Copa do Mundo 2014?",
-        alternativas:["Frank Lampard","Sturridge","Harry Kane","Sterling","Peter Crouch","Andy Carroll"],
-        correta:"Sturridge"
-    },
+function renderQuestion() {
+  if (!sessionData || questionIndex >= sessionData.questions.length) return;
+  selected = false;
+  const q = sessionData.questions[questionIndex];
+  byId('levelHeading').textContent = 'Nível ' + sessionData.level;
+  byId('questionCounter').textContent = 'Pergunta ' + (questionIndex + 1) + ' de 20';
+  byId('progressFill').style.width = ((questionIndex / 20) * 100) + '%';
+  byId('categoryChip').textContent = q.category || 'Futebol geral';
+  byId('regionChip').textContent = q.region || 'Mundial';
+  byId('yearChip').textContent = q.era_year ? 'Época: ' + q.era_year : 'História do futebol';
+  byId('questionText').textContent = q.question;
+  byId('sessionScore').textContent = (sessionData.score || 0) + '/100 pontos nesta tentativa';
+  byId('feedback').className = 'feedback hidden';
+  byId('feedback').textContent = '';
+  byId('nextBtn').classList.add('hidden');
+  const options = byId('options');
+  options.innerHTML = '';
+  labels.forEach((label) => {
+    const value = q.options?.[label];
+    if (!value) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'option';
+    button.innerHTML = '<span class="letter">' + label + '</span><span></span>';
+    button.querySelector('span:last-child').textContent = value;
+    button.addEventListener('click', () => submitAnswer(label, button));
+    options.appendChild(button);
+  });
+}
 
-    {
-        numQuestao:3,
-        pergunta:"Quem foi o Artilheiro da Copa do Mundo 1986?",
-        alternativas:["Alessandro Altobelli","Gary Lineker","Maradona","Oleg Salenko","Salvatore Schilaci","Zico"],
-        correta:"Gary Lineker"
-    },
+async function submitAnswer(label, chosenButton) {
+  if (selected) return;
+  selected = true;
+  const q = sessionData.questions[questionIndex];
+  const buttons = Array.from(byId('options').querySelectorAll('button'));
+  buttons.forEach((button) => button.disabled = true);
+  try {
+    const result = await api('answer', {
+      attempt_id: sessionData.attempt_id,
+      question_id: q.id,
+      option: label
+    });
+    const correctButton = buttons.find((button) => button.querySelector('.letter')?.textContent === result.correct_option);
+    if (correctButton) correctButton.classList.add('correct');
+    if (!result.correct) chosenButton.classList.add('wrong');
 
-    {
-        numQuestao:4,
-        pergunta:"Em que clube o Português Nani jogou na Temporada 2016/17",
-        alternativas:["Lazio","Sporting CP","Valencia","Braga","Melbourne City","Manchester United"],
-        correta:"Valencia"
-    },
+    sessionData.score = result.attempt_score;
+    byId('attemptPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;
+    byId('totalPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;
+    byId('sessionScore').textContent = result.attempt_score + '/100 pontos nesta tentativa';
 
-    {
-        numQuestao:5,
-        pergunta:"Qual pais sediou a Copa Africana 2015?",
-        alternativas:["África do Sul","Egito","Guiné Equatorial","Gabão","Camarões","Sudão"],
-        correta:"Guiné Equatorial"
-    },
+    const feedback = byId('feedback');
+    feedback.className = 'feedback ' + (result.correct ? 'good' : 'bad');
+    const correctText = q.options[result.correct_option];
+    const message = result.correct
+      ? 'Você conseguiu 5 pontos!'
+      : 'Resposta incorrecta. A resposta certa é ' + result.correct_option + ': ' + correctText + '.';
+    feedback.innerHTML = '<strong></strong><div class="explanation"></div>';
+    feedback.querySelector('strong').textContent = message;
+    feedback.querySelector('.explanation').textContent = result.explanation || '';
 
-    {
-        numQuestao:6,
-        pergunta:"Quem foi o melhor jogador da Copa América 2024?",
-        alternativas:["Messi","Valverde","James Rodríguez","Suárez","Lautaro","Di María"],
-        correta:"James Rodríguez"
-    },
-
-    {
-        numQuestao:7,
-        pergunta:"Quem foi o artilheiro da Bundesliga 2014/15?",
-        alternativas:["Lewandowski","Thomas Müller","Alex Meier","Mandzukic","Bas Dost","Kießling"],
-        correta:"Alex Meier"
-    },
-
-    {
-        numQuestao:8,
-        pergunta:"Quem venceu a DFB Pokal 2010/11?",
-        alternativas:["Bayern","Dortmund","Leverkusen","Schalke 04","Werder Bremen","Wolfsburg"],
-        correta:"Schalke 04"
-    },
-
-    {
-        numQuestao:9,
-        pergunta:"Quem é o da História do Brasileirão Serie A?",
-        alternativas:["Gabigol","Fred","Roberto Dinamite","Pelé","Zico","Juninho Pernambucano"],
-        correta:"Roberto Dinamite"
-    },
-
-    {
-        numQuestao:10,
-        pergunta:"Quem foi o melhor jovem da Copa do Mundo 2006?",
-        alternativas:["Cristiano Ronaldo","Podolski","Torres","Robben","Messi","Donovan"],
-        correta:"Podolski"
-    },
-
-    {
-        numQuestao:11,
-        pergunta:"Quem venceu a Serie A Italiana 2010/11?",
-        alternativas:["Inter","Juventus","Roma","Milan","Napoli","Lazio"],
-        correta:"Milan"
-    },
-
-    {
-        numQuestao:12,
-        pergunta:"Qual clube venceu a Taça de Portugal 2017/18?",
-        alternativas:["Benfica","Sporting","Braga","Boavista","Desportivo das Aves","Vitória SC"],
-        correta:"Desportivo das Aves"
-    },
-
-    {
-        numQuestao:13,
-        pergunta:"Quem venceu a Bota de Ouro Europeia 2008/09?",
-        alternativas:["Messi","Cristiano Ronaldo","Eto'o","Forlán","Henry","Totti"],
-        correta:"Forlán"
-    },
-
-    {
-        numQuestao:14,
-        pergunta:"Quem foi o líder de assistências da Champions League 2017/18?",
-        alternativas:["Messi","Firmino","Milner","Neymar","De Bruyne","Coman"],
-        correta:"Milner"
-    },
-
-    {
-        numQuestao:15,
-        pergunta:"Em que clube Andrea Pirlo terminou a carreira?",
-        alternativas:["LA Galaxy","NY Red Bulls","Orlando City","New York City FC","Inter Miami","Columbus Crew"],
-        correta:"New York City FC"
-    },
-
-    {
-        numQuestao:16,
-        pergunta:"Quem venceu a Copa UEFA 1995/96?",
-        alternativas:["Ipswich","Inter de Milan","Liverpool","Bayern Munich","Sevilla","Real Madrid"],
-        correta:"Bayern Munich"
-    },
-
-    {
-        numQuestao:17,
-        pergunta:"Qual foi o único clube espanhol de Maniche?",
-        alternativas:["Barcelona","Valencia","Atlético Madrid","Bilbao","Real Madrid","La Coruña"],
-        correta:"Atlético Madrid"
-    },
-
-    {
-        numQuestao:18,
-        pergunta:"Quem venceu a Ballon d'Or 2003?",
-        alternativas:["Owen","Nedved","Ronaldo","Zidane","Shevchenko","Kaká"],
-        correta:"Nedved"
-    },
-
-    {
-        numQuestao:19,
-        pergunta:"Qual foi a primeira temporada de Lewandowski no Bayern?",
-        alternativas:["2012/13","2013/14","2014/15","2015/16","2016/17","2017/18"],
-        correta:"2014/15"
-    },
-
-    {
-        numQuestao:20,
-        pergunta:"Quem foi o artilheiro da Eredivisie 2024/25?",
-        alternativas:["Brobbey","Tilman","Steijn","Ueda","Weghorst","Berghuis"],
-        correta:"Steijn"
+    if (result.finished) {
+      byId('progressFill').style.width = '100%';
+      await refreshRanking();
+      await loadProgress();
+      byId('gamePanel').classList.add('hidden');
+      byId('finishPanel').classList.remove('hidden');
+      byId('finishTitle').textContent = result.passed ? 'Nível concluído!' : 'Ainda não avançaste de nível';
+      byId('finishText').textContent = 'Acertaste ' + result.correct_answers + ' de 20 perguntas e conquistaste ' + result.attempt_score + ' pontos nesta tentativa. ' +
+        (result.passed ? 'Conseguiste pelo menos 50% e avançaste para o próximo nível.' : 'Precisavas de pelo menos 10 respostas certas. Podes tentar novamente; os pontos conquistados continuam no ranking.');
+      byId('retryBtn').textContent = result.passed && result.level === 10 ? 'Ver o ranking' : (result.passed ? 'Começar próximo nível' : 'Tentar novamente');
+      if (result.passed && result.level === 10) {
+        byId('retryBtn').onclick = () => window.location.href = 'ranking-quiz.html';
+      } else {
+        byId('retryBtn').onclick = startQuiz;
+      }
+    } else {
+      byId('nextBtn').classList.remove('hidden');
     }
+  } catch (error) {
+    selected = false;
+    buttons.forEach((button) => button.disabled = false);
+    showMessage('gameMessage', error.message, 'error');
+  }
+}
 
- ];
+byId('nextBtn').addEventListener('click', () => {
+  questionIndex++;
+  renderQuestion();
+});
 
- const nivel4 = [
-
-    {
-        numQuestao:1,
-        pergunta:"Quem foi o campeão da La Liga 1999/2000?",
-        alternativas:["Real Madrid","Barcelona","Athletic Bilbao","Valencia","Deportivo La Coruña","Real Zaragoza"],
-        correta:"Deportivo La Coruña"
-    },
-
-    {
-        numQuestao:2,
-        pergunta:"Quem foi o capitão da Alemanha campeã da Euro 1996?",
-        alternativas:["Klinsmann","Sammer","Kohler","Völler","Kahn","Matthäus"],
-        correta:"Klinsmann"
-    },
-
-    {
-        numQuestao:3,
-        pergunta:"Quem foi o melhor treinador da Serie A 2021/22?",
-        alternativas:["Conte","Pioli","Inzaghi","Allegri","Conceição","Gasperini"],
-        correta:"Pioli"
-    },
-
-    {
-        numQuestao:4,
-        pergunta:"Qual clube joga no Portman Road?",
-        alternativas:["Burnley","Ipswich Town","Leeds","Southampton","Coventry","Sheffield Utd"],
-        correta:"Ipswich Town"
-    },
-
-    {
-        numQuestao:5,
-        pergunta:"Quem foi o melhor jogador da Champions League 2001/02?",
-        alternativas:["Raúl","Ballack","Roberto Carlos","Zidane","Totti","Del Piero"],
-        correta:"Zidane"
-    },
-
-    {
-        numQuestao:6,
-        pergunta:"Quem foi o segundo artilheiro da Champions 2011/12 atrás de Messi?",
-        alternativas:["Cristiano Ronaldo","Mário Gómez","Müller","Drogba","Ibrahimovic","Altintop"],
-        correta:"Mário Gómez"
-    },
-
-    {
-        numQuestao:7,
-        pergunta:"Quem é o jogador com mais golos marcados em uma edição da Copa Africana?",
-        alternativas:["Vicent Aboubakar","Aboutrika","Odion Ighalo","Ndaye Mulamba","Samuel Eto'o","Yaya Toure"],
-        correta:"Ndaye Mulamba"
-    },
-
-    {
-        numQuestao:8,
-        pergunta:"Quem foi o melhor guarda-redes da La Liga 2021/22?",
-        alternativas:["Courtois","Oblak","Ter Stegen","Unai Simón","Bounou","Mamardashvili"],
-        correta:"Bounou"
-    },
-
-    {
-        numQuestao:9,
-        pergunta:"Quem marcou o golo mais rápido da Euro 2020?",
-        alternativas:["Morata","Mertens","Moore","Demiral","Vrsaljko","Schick"],
-        correta:"Mertens"
-    },
-
-    {
-        numQuestao:10,
-        pergunta:"Quem treinou o Dortmund em 2017/18?",
-        alternativas:["Lucien Favre","Marco Rose","Peter Bosz","Terzić","Sammer","Kohler"],
-        correta:"Peter Bosz"
-    },
-
-    {
-        numQuestao:11,
-        pergunta:"Quem venceu a Libertadores 2012?",
-        alternativas:["Boca Juniors","Corinthians","Santos","Olímpia","Atlético Mineiro","River Plate"],
-        correta:"Corinthians"
-    },
-
-    {
-        numQuestao:12,
-        pergunta:"Quem foi o melhor treinador da Premier League 2013/14?",
-        alternativas:["Wenger","Mourinho","Mancini","Tony Pulis","Conte","Dalglish"],
-        correta:"Tony Pulis"
-    },
-
-    {
-        numQuestao:13,
-        pergunta:"Qual é o maior artilheiro da história da Serie A Italiana?",
-        alternativas:["Silvio Piola","Totti","Immobile","Rossi","Meazza","Lautaro"],
-        correta:"Silvio Piola"
-    },
-
-    {
-        numQuestao:14,
-        pergunta:"Antes do Dortmund, Marco Reus jogava em qual clube?",
-        alternativas:["Hertha","Schalke","Wolfsburg","Mainz","Borussia Mönchengladbach","Frankfurt"],
-        correta:"Borussia Mönchengladbach"
-    },
-
-    {
-        numQuestao:15,
-        pergunta:"Em que cidade se passou a final da UEFA Europa League 2022/23?",
-        alternativas:["Sevilla(Ramon Sanchez Pizjuan)","Dublin(Aviva Stadium)","Budapeste(Arena Puskas)","Koln(Rhein Energie Arena)","Gdansk(Gdansk Arena)","Estocolmo (Friends Arena)"],
-        correta:"Budapeste(Puskas Arena)"
-    },
-
-    {
-        numQuestao:16,
-        pergunta:"Quantos Títulos da Copa América tem o Brasil?",
-        alternativas:["8","9","10","12","13","14"],
-        correta:"9"
-    },
-
-    {
-        numQuestao:17,
-        pergunta:"Quem foi o terceiro colocado da Copa América Centenário 2016?",
-        alternativas:["México","Brasil","Uruguai","Colômbia","Estados Unidos","Japão"],
-        correta:"Colômbia"
-    },
-
-    {
-        numQuestao:18,
-        pergunta:"Em que clube Jamie Carragher jogava em 2007/08?",
-        alternativas:["Liverpool","Chelsea","Tottenham","United","City","Aston Villa"],
-        correta:"Liverpool"
-    },
-
-    {
-        numQuestao:19,
-        pergunta:"Qual clube português Sérgio Conceição treinava em 2014/15?",
-        alternativas:["Porto","Braga","Sporting","Chaves","Vitória SC","Desportivo das Aves"],
-        correta:"Braga"
-    },
-
-    {
-        numQuestao:20,
-        pergunta:"Qual seleção africana participou pela primeira vez numa Copa do Mundo em 2006?",
-        alternativas:["Angola","Gana","Togo","Tunísia","Marrocos","Nigéria"],
-        correta:"Angola"
+async function refreshRanking() {
+  try {
+    const data = await api('leaderboard');
+    const rows = byId('leaderboardRows');
+    rows.innerHTML = '';
+    if (!data.ranking.length) {
+      rows.textContent = 'Ainda não existem participantes classificados.';
+      return;
     }
-
- ];
-
- const nivel5 = [
-
-   {
-    numQuestao:1,
-    pergunta:"Qual é a Nação com mais títulos da Copa do Mundo feminino?",
-    alternativas:["França","Brasil","Holanda","Estados Unidos","Espanha","Inglaterra"],
-    correta:"Estados Unidos"
-   },
-
-   {
-   numQuestao:2,
-   pergunta:"Quem foi o Melhor jogador da Liga Francesa 2009/10?",
-   alternativas:["Benzema","Lisandro Lopes","Moussa Sow","Nene","Kevin Gameiro","Dimitri Payet"],
-   correta:"Lisandro Lopes"
-   },
-
-   {
-   numQuestao:3,
-   pergunta:"Quem treinou a Itália no Euro 2012?",
-   alternativas:["Cesare Prandelli","Mancini","Marcello Lippi","Claudio Ranieri","Luciano Spaletti","Antonio Conte"],
-   correta:"Cesare Prandelli"
-   },
-
-   {
-   numQuestao:4,
-   pergunta:"Que club venceu a Copa Sullub ricana 2024?",
-   alternativas:["Cruzeiro","Racing","Penarol","Barcelona SC","Velez Sarsfield","Desportivo Cali"],
-   correta:"Racing"
-   },
-
-   {
-   numQuestao:5,
-   pergunta:"Quem foi o melhor treinador da La Liga 2007/08?",
-   alternativas:["Juande Ramos","Frank Rijkaad","Pelegrini","Gregorio Manzano","Javier Irureta","Fabio Capello"],
-   correta:"Gregorio Manzano"
-   },
-
-   {
-   numQuestao:6,
-   pergunta:"Quantos Títulos da Copa América Argentina?",
-   alternativas:["9","12","13","14","15","16"],
-   correta:"16"
-   },
-
-   {
-   numQuestao:7,
-   pergunta:"Quem foi a melhor jogadora da Europa (UEFA) em 2019?",
-   alternativas:["Alexia Putellas","Lieke Mertens","Lucy Bronze","Ada Hegerberg","Pernile Harder","Amandine Henry"],
-   correta:"Lucy Bronze"
-   },
-
-   {
-   numQuestao:8,
-   pergunta:"Quem foi o artilheiro da Cop do Mundo 1974?",
-   alternativas:["Gerd Muller","Grzegorz Lato","Johan Cruyff","Rob Rosenbrink","Karl-Heinz Rummeniggue","Johan Neeskens"],
-   correta:"Grzegorz Lato"
-   },
-   
-   {
-   numQuestao:9,
-   pergunta:"Qual foi o primeiro club profissional de Ivan Rakitic?",
-   alternativas:["Dinamo Zagreb","Basel","Schalke 04","Sevilla","Augsburg","Partizan"],
-   correta:"Basel"
-   },
-
-   {
-   numQuestao:10,
-   pergunta:"Quem foi o melhor jogador da Premier League 2020/21?",
-   alternativas:["Kane","Bruno Fernandes","Kevin de Bruynne","Ruben Dias","Mohammed Salah","Kante"],
-   correta:"Ruben Dias"
-   },
-
-   {
-   numQuestao:11,
-   pergunta:"Que seleção venceu a Copa do Mundo feminino 2011",
-   alternativas:["Brasil","Japão","Estados Unidos","Suecia","México","Alemanha"],
-   correta:"Japão"
-   },
-
-   {
-   numQuestao:12,
-   pergunta:"Quem é o jogador com mais partidas da História do FC Porto?",
-   alternativas:["Radamel Falcão","João Pinto","Vitor Bahia","Darlei","Fernando Gomes","Pepe"],
-   correta:"João Pinto"
-   },
-
-   {
-   numQuestao:13,
-   pergunta:"Quem é o jogador com mais partidas da história do Brasileirão Série A?",
-   alternativas:["Roberto Dinamite","Zico","De Arrascaeta","Fred","Fabio","Rogerio Cerni"],
-   correta:"Fabio"
-   },
-
-   {
-   numQuestao:14,
-   pergunta:"Quem foi o jogador espanhol com mais golos na La Liga 2012/13",
-   alternativas:["Alvaro Negredo","Roberto Soldado","Ruben Castro","Iago Aspas","David Villa","Aritz Aduriz"],
-   correta:"Alvaro Negredo"
-   },
-
-   {
-   numQuestao:15,
-   pergunta:"Quem venceu a Ballon D'or 1969?",
-   alternativas:["Dennis Law","Masopust","Eusebio","Gianni Rivera","Gerd Muller","Luis Suarez Miramontes"],
-   correta:"Gianni Rivera"
-   },
-
-   {
-   numQuestao:16,
-   pergunta:"Qual é o club alemão com mais títulos da Champions feminino",
-   alternativas:["Bayern Munich","Frankfurt","Wolfsburg","BVB Dortmund","Turbine Potsdam","TSG Hoffenhein"],
-   correta:"Frankfurt"
-   },
-
-   {
-   numQuestao:17,
-   pergunta:"Em que ano o Celtic venceu o seu único título da UEFA Champions league/Taça dos Campeões?",
-   alternativas:["1966","1967","1968","1969","1970","1975"],
-   correta:"1967"
-   },
-
-   {
-   numQuestao:18,
-   pergunta:"Quem foi o melhor jovem da Copa do Mundo 1990",
-   alternativas:["Hristo Stoikov","Lothar Matthaus","Enzo Scifo","Robert Prosineck","Marc Overmars","Ronaldo Nazário"],
-   correta:"Robert Prosineck"
-   },
-
-   {
-   numQuestao:19,
-   pergunta:"Que Club o Chelsea eliminou nos 8º de Final da UEFA Champions League 2021/2022?",
-   alternativas:["Real Madrid","Rennes","Salzburg","Sporting","Lille","Ajax"],
-   correta:"Lille"
-   },
-
-   {
-   numQuestao:20,
-   pergunta:"Que Jogador usou o dorsal 18 da França no Euro2020?",
-   alternativas:["Bredley Barcola","William Saliba","Zaire-Emery","Marcus Thuram","Theo Hernandez","Youssouf Fofana"],
-   correta:"Zaire-Emery"
-   }
-   
- ];
-
-
-let nivel = 1;
-let perguntaAtual = 0;
-let pontos = 0;
-
-let questoes = nivel1;
-
-const numQuestao = document.getElementById("numQuestao");
-const pergunta = document.getElementById("pergunta");
-
-const a = document.getElementById("a");
-const b = document.getElementById("b");
-const c = document.getElementById("c");
-const d = document.getElementById("d");
-const e = document.getElementById("e");
-const f = document.getElementById("f");
-
-const numero = document.getElementById("numero");
-const total = document.getElementById("total");
-
-const pontosTela = document.getElementById("pontos");
-const nivelAtual = document.getElementById("nivelAtual");
-
-const resultado = document.getElementById("resultado");
-
-const alternativas = [a,b,c,d,e,f];
-
-function atualizarTema(){
-
-        if(nivel === 1){
-                    document.body.style.background = "#8A2BE2";
-        }
-
-        if(nivel === 2){
-                     document.body.style.background = "#2F4F4F";
-        }
-
-            if(nivel === 3){
-                        document.body.style.background = "#4B0082";
-            }
-
-                if(nivel === 4){
-                            document.body.style.background = "#483D8B";
-                }
-
-                if(nivel === 5){
-                             document.body.style.background = "#1C1C1C";
-                }
-
-                    nivelAtual.textContent = nivel;
+    data.ranking.slice(0, 10).forEach((player, index) => {
+      const row = document.createElement('div');
+      row.className = 'rank-row';
+      const pos = document.createElement('div'); pos.className = 'rank-pos'; pos.textContent = '#' + (index + 1);
+      const name = document.createElement('div');
+      name.innerHTML = '<div class="rank-name"></div><div class="rank-sub"></div>';
+      name.querySelector('.rank-name').textContent = player.username;
+      name.querySelector('.rank-sub').textContent = 'Nível ' + player.current_level + (player.completed_all_levels ? ' • 10 níveis concluídos' : '');
+      const points = document.createElement('div'); points.className = 'rank-points'; points.textContent = player.total_points + ' pts';
+      row.append(pos, name, points); rows.appendChild(row);
+    });
+  } catch (error) {
+    byId('leaderboardRows').textContent = error.message;
+  }
 }
+byId('refreshRankingBtn').addEventListener('click', refreshRanking);
 
-function carregarQuestao(){
+const { data: initialSession } = await supabase.auth.getSession();
+if (initialSession.session?.user) await showApp(initialSession.session.user);
 
-        let q = questoes[perguntaAtual];
-
-            numQuestao.textContent = q.numQuestao;
-                pergunta.textContent = q.pergunta;
-
-                    a.textContent = q.alternativas[0];
-                        b.textContent = q.alternativas[1];
-                            c.textContent = q.alternativas[2];
-                                d.textContent = q.alternativas[3];
-                                    e.textContent = q.alternativas[4];
-                                        f.textContent = q.alternativas[5];
-
-                                            numero.textContent = perguntaAtual + 1;
-                                                total.textContent = questoes.length;
-
-                                                    alternativas.forEach(item => {
-                                                                item.style.background = "#ffffff22";
-                                                                        item.style.pointerEvents = "auto";
-                                                    });
-}
-
-function mudarNivel(){
-
-        nivel++;
-
-            if(nivel === 2){
-                        questoes = nivel2;
-            }
-
-                else if(nivel === 3){
-                            questoes = nivel3;
-                }
-
-                    else if(nivel === 4){
-                                questoes = nivel4;
-                    }
-
-            
-                    else if(nivel === 5){
-                                questoes = nivel5;
-                    }
-
-                        perguntaAtual = 0;
-                            pontos = 0;
-
-                                pontosTela.textContent = pontos;
-
-                                    atualizarTema();
-                                        carregarQuestao();
-}
-
-function terminarQuiz(mensagem){
-
-        document.querySelector(".questoes").innerHTML = `
-                <h2>${mensagem}</h2>
-                        <br>
-                                <h3>Pontuação Final: ${pontos}</h3>
-                                <a href="index.html">Voltar para a página inicial</a>
-                                    `;
-}
-
-function verificarResposta(elemento){
-
-        let q = questoes[perguntaAtual];
-            let resposta = elemento.textContent;
-
-                alternativas.forEach(item => {
-
-                            item.style.pointerEvents = "none";
-
-                                    if(item.textContent === q.correta){
-                                                    item.style.background = "green";
-                                    }
-
-                });
-
-                    if(resposta === q.correta){
-
-                                pontos += 10;
-                                        pontosTela.textContent = pontos;
-
-                    }else{
-
-                                elemento.style.background = "red";
-
-                    }
-
-                        setTimeout(() => {
-
-                                    perguntaAtual++;
-
-                                            if(perguntaAtual < questoes.length){
-
-                                                            carregarQuestao();
-
-                                            }else{
-
-                                                            if(pontos >= 150){
-
-                                                                                if(nivel < 5){
-
-                                                                                                        alert("Parabéns! Avançaste para o próximo nível.");
-
-                                                                                                                            mudarNivel();
-
-                                                                                }else{
-
-                                                                                                        terminarQuiz("Parabéns! Concluíste todos os níveis!");
-
-                                                                                }
-
-                                                            }else{
-
-                                                                                terminarQuiz("Não atingiste os 150 pontos necessários.");
-
-                                                            }
-
-                                            }
-
-                        }, 1500);
-}
-
-a.addEventListener("click", () => verificarResposta(a));
-b.addEventListener("click", () => verificarResposta(b));
-c.addEventListener("click", () => verificarResposta(c));
-d.addEventListener("click", () => verificarResposta(d));
-e.addEventListener("click", () => verificarResposta(e));
-f.addEventListener("click", () => verificarResposta(f));
-
-atualizarTema();
-carregarQuestao();
-
- </script>
-
- </body>
- </html>
+fetch('header.html').then((res) => res.text()).then((html) => {
+  byId('header').innerHTML = html;
+}).catch(() => {});
+</script>
+</body>
+</html>

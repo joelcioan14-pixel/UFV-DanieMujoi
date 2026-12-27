@@ -58,7 +58,7 @@ button.secondary:hover,.button-link.secondary:hover{background:#49418c}
 .feedback{padding:14px;border-radius:12px;margin-top:16px;line-height:1.55;background:#28245c}
 .feedback.good{background:#14583f}.feedback.bad{background:#682638}
 .explanation{color:#e9e4fa;margin-top:7px;font-size:.94rem}
-.question-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.question-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.timer-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:999px;background:#49215a;border:1px solid #bd35a8;color:#fff;font:700 .95rem Oswald,sans-serif;min-width:94px}.timer-badge.urgent{background:#682638;border-color:#ed6478;color:#fff}
 #leaderboardRows{display:flex;flex-direction:column;gap:8px}
 .rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:#11102f;border:1px solid #393468;padding:11px 13px;border-radius:10px}
 .rank-pos{font:700 1.1rem 'Oswald',sans-serif;color:var(--gold);text-align:center}
@@ -130,7 +130,7 @@ a{color:#f5a7e7}
       <h3 id="questionText"></h3>
       <div id="options" class="options"></div>
       <div id="feedback" class="feedback hidden" aria-live="polite"></div>
-      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
+      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><span class="timer-badge" id="timerDisplay" aria-live="off">Tempo: 10s</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
     </section>
 
     <section id="finishPanel" class="panel hidden">
@@ -159,6 +159,12 @@ let currentUser = null;
 let sessionData = null;
 let questionIndex = 0;
 let selected = false;
+let questionTimerInterval = null;
+const clearQuestionTimer = () => {
+  if (questionTimerInterval) clearInterval(questionTimerInterval);
+  questionTimerInterval = null;
+};
+const questionTimeLimit = (level) => Number(level) <= 2 ? 10 : 7;
 
 const byId = (id) => document.getElementById(id);
 function showMessage(id, message, type) {
@@ -256,6 +262,7 @@ byId('signupForm').addEventListener('submit', async (event) => {
 });
 
 byId('logoutBtn').addEventListener('click', async () => {
+  clearQuestionTimer();
   await supabase.auth.signOut();
   currentUser = null;
   sessionData = null;
@@ -309,6 +316,13 @@ async function startQuiz() {
   hide('gameMessage'); hide('finishPanel');
   try {
     sessionData = await api('start');
+    if (sessionData.cooldown_active) {
+      byId('gamePanel').classList.add('hidden');
+      const retryAt = new Date(sessionData.retry_available_at);
+      const retryText = retryAt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      showMessage('gameMessage', 'Terminaste esta tentativa sem atingir 10 respostas certas. O próximo conjunto ficará disponível às ' + retryText + ', depois da pausa de 30 minutos.', 'error');
+      return;
+    }
     questionIndex = Number(sessionData.answered_count || 0);
     byId('levelValue').textContent = sessionData.level;
     byId('totalPoints').textContent = sessionData.total_points;
@@ -353,10 +367,31 @@ function renderQuestion() {
     button.addEventListener('click', () => submitAnswer(label, button));
     options.appendChild(button);
   });
+  startQuestionTimer(sessionData.question_started_at, sessionData.level);
 }
 
-async function submitAnswer(label, chosenButton) {
+function startQuestionTimer(startedAt, level) {
+  clearQuestionTimer();
+  const display = byId('timerDisplay');
+  const limit = questionTimeLimit(level);
+  const started = startedAt ? new Date(startedAt).getTime() : Date.now();
+  const tick = () => {
+    const elapsed = Math.max(0, (Date.now() - started) / 1000);
+    const remaining = Math.max(0, Math.ceil(limit - elapsed));
+    display.textContent = 'Tempo: ' + remaining + 's';
+    display.classList.toggle('urgent', remaining <= 3);
+    if (remaining <= 0) {
+      clearQuestionTimer();
+      if (!selected) submitAnswer('X', null, true);
+    }
+  };
+  tick();
+  questionTimerInterval = setInterval(tick, 200);
+}
+
+async function submitAnswer(label, chosenButton, timedOutByClock = false) {
   if (selected) return;
+  clearQuestionTimer();
   selected = true;
   const q = sessionData.questions[questionIndex];
   const buttons = Array.from(byId('options').querySelectorAll('button'));
@@ -365,13 +400,14 @@ async function submitAnswer(label, chosenButton) {
     const result = await api('answer', {
       attempt_id: sessionData.attempt_id,
       question_id: q.id,
-      option: label
+      option: label === 'X' ? 'X' : label
     });
     const correctButton = buttons.find((button) => button.querySelector('.letter')?.textContent === result.correct_option);
     if (correctButton) correctButton.classList.add('correct');
-    if (!result.correct) chosenButton.classList.add('wrong');
+    if (!result.correct && chosenButton) chosenButton.classList.add('wrong');
 
     sessionData.score = result.attempt_score;
+    sessionData.question_started_at = result.question_started_at;
     byId('attemptPoints').textContent = result.attempt_score;
     byId('totalPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;
     byId('sessionScore').textContent = result.attempt_score + '/100 pontos nesta tentativa';
@@ -379,9 +415,11 @@ async function submitAnswer(label, chosenButton) {
     const feedback = byId('feedback');
     feedback.className = 'feedback ' + (result.correct ? 'good' : 'bad');
     const correctText = q.options[result.correct_option];
-    const message = result.correct
-      ? 'Você conseguiu 5 pontos!'
-      : 'Resposta incorrecta. A resposta certa é ' + result.correct_option + ': ' + correctText + '.';
+    const message = result.timed_out
+      ? 'O tempo terminou. Esta resposta não pontua. A resposta certa é ' + result.correct_option + ': ' + correctText + '.'
+      : (result.correct
+        ? 'Você conseguiu 5 pontos!'
+        : 'Resposta incorrecta. A resposta certa é ' + result.correct_option + ': ' + correctText + '.');
     feedback.innerHTML = '<strong></strong><div class="explanation"></div>';
     feedback.querySelector('strong').textContent = message;
     feedback.querySelector('.explanation').textContent = result.explanation || '';
@@ -407,11 +445,13 @@ async function submitAnswer(label, chosenButton) {
   } catch (error) {
     selected = false;
     buttons.forEach((button) => button.disabled = false);
+    startQuestionTimer(sessionData.question_started_at, sessionData.level);
     showMessage('gameMessage', error.message, 'error');
   }
 }
 
 byId('nextBtn').addEventListener('click', () => {
+  clearQuestionTimer();
   questionIndex++;
   renderQuestion();
 });

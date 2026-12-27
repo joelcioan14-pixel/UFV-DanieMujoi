@@ -130,7 +130,7 @@ a{color:#f5a7e7}
       <h3 id="questionText"></h3>
       <div id="options" class="options"></div>
       <div id="feedback" class="feedback hidden" aria-live="polite"></div>
-      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><span class="timer-badge" id="timerDisplay" aria-live="off">Tempo: 10s</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
+      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><span class="timer-badge" id="timerDisplay" aria-live="off">Tempo: 14s</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
     </section>
 
     <section id="finishPanel" class="panel hidden">
@@ -166,10 +166,10 @@ const clearQuestionTimer = () => {
 };
 const questionTimeLimit = (level) => {
   const currentLevel = Number(level);
-  if (currentLevel <= 2) return 10;
-  if (currentLevel <= 5) return 7;
-  if (currentLevel <= 9) return 5;
-  return 4;
+  if (currentLevel <= 4) return 14;
+  if (currentLevel <= 7) return 12;
+  if (currentLevel <= 9) return 10;
+  return 8;
 };
 
 const byId = (id) => document.getElementById(id);

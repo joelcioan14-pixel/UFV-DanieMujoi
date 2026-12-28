@@ -58,7 +58,7 @@ button.secondary:hover,.button-link.secondary:hover{background:#49418c}
 .feedback{padding:14px;border-radius:12px;margin-top:16px;line-height:1.55;background:#28245c}
 .feedback.good{background:#14583f}.feedback.bad{background:#682638}
 .explanation{color:#e9e4fa;margin-top:7px;font-size:.94rem}
-.question-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.timer-badge{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border-radius:999px;background:#49215a;border:1px solid #bd35a8;color:#fff;font:700 .95rem Oswald,sans-serif;min-width:94px}.timer-badge.urgent{background:#682638;border-color:#ed6478;color:#fff}
+.question-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.question-topline{align-items:center;margin-bottom:14px}.timer-badge{display:inline-flex;align-items:center;justify-content:center;padding:10px 17px;border-radius:12px;background:#49215a;border:2px solid #bd35a8;color:#fff;font:700 1.12rem Oswald,sans-serif;min-width:124px;box-shadow:0 0 0 3px #bd35a822;letter-spacing:.4px}.timer-badge.urgent{background:#682638;border-color:#ed6478;color:#fff;animation:timerPulse .8s ease-in-out infinite alternate}@keyframes timerPulse{from{box-shadow:0 0 0 2px #ed647822}to{box-shadow:0 0 0 6px #ed647855}}
 #leaderboardRows{display:flex;flex-direction:column;gap:8px}
 .rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:#11102f;border:1px solid #393468;padding:11px 13px;border-radius:10px}
 .rank-pos{font:700 1.1rem 'Oswald',sans-serif;color:var(--gold);text-align:center}
@@ -124,13 +124,13 @@ a{color:#f5a7e7}
     </div>
 
     <section id="gamePanel" class="panel hidden">
-      <div class="userbar"><h2 id="levelHeading">Nível 1</h2><span class="small" id="questionCounter">Pergunta 1 de 20</span></div>
+      <div class="userbar question-topline"><h2 id="levelHeading">Nível 1</h2><span class="small" id="questionCounter">Pergunta 1 de 20</span><span class="timer-badge" id="timerDisplay" aria-live="off">TEMPO: 16s</span></div>
       <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
       <div class="question-meta"><span class="chip" id="categoryChip">História</span><span class="chip" id="regionChip">Europa</span><span class="chip" id="yearChip">Época</span></div>
       <h3 id="questionText"></h3>
       <div id="options" class="options"></div>
       <div id="feedback" class="feedback hidden" aria-live="polite"></div>
-      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><span class="timer-badge" id="timerDisplay" aria-live="off">Tempo: 14s</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
+      <div class="question-footer"><span class="small" id="sessionScore">0/100 pontos nesta tentativa</span><button id="nextBtn" type="button" class="hidden">Próxima pergunta</button></div>
     </section>
 
     <section id="finishPanel" class="panel hidden">
@@ -160,16 +160,17 @@ let sessionData = null;
 let questionIndex = 0;
 let selected = false;
 let questionTimerInterval = null;
+let serverClockOffsetMs = 0;
 const clearQuestionTimer = () => {
   if (questionTimerInterval) clearInterval(questionTimerInterval);
   questionTimerInterval = null;
 };
 const questionTimeLimit = (level) => {
   const currentLevel = Number(level);
-  if (currentLevel <= 4) return 14;
-  if (currentLevel <= 7) return 12;
-  if (currentLevel <= 9) return 10;
-  return 8;
+  if (currentLevel <= 4) return 16;
+  if (currentLevel <= 7) return 14;
+  if (currentLevel <= 9) return 12;
+  return 10;
 };
 
 const byId = (id) => document.getElementById(id);
@@ -373,18 +374,24 @@ function renderQuestion() {
     button.addEventListener('click', () => submitAnswer(label, button));
     options.appendChild(button);
   });
-  startQuestionTimer(sessionData.question_started_at, sessionData.level);
+  startQuestionTimer(sessionData.question_started_at, sessionData.level, sessionData.server_now);
 }
 
-function startQuestionTimer(startedAt, level) {
+function startQuestionTimer(startedAt, level, serverNow) {
   clearQuestionTimer();
   const display = byId('timerDisplay');
   const limit = questionTimeLimit(level);
-  const started = startedAt ? new Date(startedAt).getTime() : Date.now();
+  if (serverNow) {
+    const parsedServerNow = new Date(serverNow).getTime();
+    if (Number.isFinite(parsedServerNow)) serverClockOffsetMs = parsedServerNow - Date.now();
+  }
+  const parsedStartedAt = startedAt ? new Date(startedAt).getTime() : NaN;
+  const started = Number.isFinite(parsedStartedAt) ? parsedStartedAt : Date.now() + serverClockOffsetMs;
   const tick = () => {
-    const elapsed = Math.max(0, (Date.now() - started) / 1000);
+    const serverAdjustedNow = Date.now() + serverClockOffsetMs;
+    const elapsed = Math.max(0, (serverAdjustedNow - started) / 1000);
     const remaining = Math.max(0, Math.ceil(limit - elapsed));
-    display.textContent = 'Tempo: ' + remaining + 's';
+    display.textContent = 'TEMPO: ' + remaining + 's';
     display.classList.toggle('urgent', remaining <= 3);
     if (remaining <= 0) {
       clearQuestionTimer();
@@ -392,7 +399,7 @@ function startQuestionTimer(startedAt, level) {
     }
   };
   tick();
-  questionTimerInterval = setInterval(tick, 200);
+  questionTimerInterval = setInterval(tick, 100);
 }
 
 async function submitAnswer(label, chosenButton, timedOutByClock = false) {
@@ -414,6 +421,7 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false) {
 
     sessionData.score = result.attempt_score;
     sessionData.question_started_at = result.question_started_at;
+    sessionData.server_now = result.server_now || sessionData.server_now;
     byId('attemptPoints').textContent = result.attempt_score;
     byId('totalPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;
     byId('sessionScore').textContent = result.attempt_score + '/100 pontos nesta tentativa';

@@ -2682,6 +2682,8 @@
             <div style="flex:1; text-align:left; font-weight:700; font-size:14px;">Sporting de Kumbi</div>
           </div>
           <div style="font-size:11px; color:#a8a0c0; margin-top:8px;">Meia-final 2 concluída</div>
+        </div>
+        <!-- Final -->
         <!-- Final -->
         <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(249,201,74,0.35);border-radius:14px;padding:16px 14px;text-align:center;">
           <div style="font-size:12px;color:#F9C94A;font-weight:700;letter-spacing:1px;margin-bottom:10px;">FINAL</div>
@@ -2727,22 +2729,28 @@
     function showTab(tabId) {
       const tabs = document.querySelectorAll('.tabs-content');
       tabs.forEach(tab => {
-        tab.style.display = 'none';
         tab.classList.remove('active');
+        tab.hidden = true;
+        tab.style.display = 'none';
       });
+
       const el = document.getElementById(tabId);
-      if (el) {
-        el.style.display = 'block';
-        el.classList.add('active');
-        el.removeAttribute('hidden');
-      } else {
+      if (!el) {
         console.warn('Separador TBSL não encontrado:', tabId);
+        return;
       }
+
+      el.hidden = false;
+      el.classList.add('active');
+      el.style.setProperty('display', 'block', 'important');
+      el.style.visibility = 'visible';
 
       document.querySelectorAll('.tabs button').forEach(btn => {
         const target = (btn.getAttribute('onclick') || '').match(/showTab\(['"]([^'"]+)['"]\)/);
         btn.classList.toggle('active', !!target && target[1] === tabId);
       });
+
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // liga TBS aberta por padrão //

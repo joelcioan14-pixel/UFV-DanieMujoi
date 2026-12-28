@@ -2295,6 +2295,25 @@
         </div>
       </div>
     </div>
+    <div id="cbsl" class="tabs-content">
+      <div class="conteiner">
+        <div class="competition">
+          <div class="competition-logo">
+            <img src="https://image.cdn2.seaart.me/2026-04-04/d787qs5e878c739an86g/b7885f05-f891-412b-93ce-181ad7c187ac.jpeg" alt="Logo TBSL">
+          </div>
+          <div>
+            <div class="competition-name">Copa TBSL</div>
+            <div class="season">Copa Best Sport League</div>
+          </div>
+        </div>
+        <div class="section-label-metas">CLASSIFICAÇÃO DA COPA TBSL</div>
+        <div class="table-head">
+          <div></div><div class="team-title">EQUIPA</div><div>J</div><div>V</div><div>E</div><div>D</div><div>G</div><div>Pts</div>
+        </div>
+        <div id="classification-cbsl"></div>
+      </div>
+    </div>
+
     <div id="taca" class="tabs-content">
       <!-- Secção informativa do formato da Taça da Liga -->
       <div class="cbsl-info-section">
@@ -2619,15 +2638,20 @@
       const tabs = document.querySelectorAll('.tabs-content');
       tabs.forEach(tab => {
         tab.style.display = 'none';
+        tab.classList.remove('active');
       });
       const el = document.getElementById(tabId);
-      if (el) el.style.display = 'block';
+      if (el) {
+        el.style.display = 'block';
+        el.classList.add('active');
+        el.removeAttribute('hidden');
+      } else {
+        console.warn('Separador TBSL não encontrado:', tabId);
+      }
 
       document.querySelectorAll('.tabs button').forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + tabId + "'")) {
-          btn.classList.add('active');
-        }
+        const target = (btn.getAttribute('onclick') || '').match(/showTab\(['"]([^'"]+)['"]\)/);
+        btn.classList.toggle('active', !!target && target[1] === tabId);
       });
     }
 

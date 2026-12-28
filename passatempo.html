@@ -167,10 +167,13 @@ let sessionData = null;
 let questionIndex = 0;
 let selected = false;
 let questionTimerInterval = null;
+let questionTimeoutGraceTimer = null;
 let questionDeadlineMs = null;
 const clearQuestionTimer = () => {
   if (questionTimerInterval) clearInterval(questionTimerInterval);
+  if (questionTimeoutGraceTimer) clearTimeout(questionTimeoutGraceTimer);
   questionTimerInterval = null;
+  questionTimeoutGraceTimer = null;
 };
 const questionTimeLimit = (level) => {
   const currentLevel = Number(level);
@@ -469,7 +472,14 @@ function startQuestionTimer() {
     display.classList.toggle('urgent', remaining <= 3);
     if (remainingMs <= 0) {
       clearQuestionTimer();
-      if (!selected) submitAnswer('X', null, true);
+      // Mantém uma pequena janela para a resposta que já está a ser tocada
+      // chegar ao JavaScript/rede; o servidor continua a validar o prazo.
+      if (!selected && !questionTimeoutGraceTimer) {
+        questionTimeoutGraceTimer = setTimeout(() => {
+          questionTimeoutGraceTimer = null;
+          if (!selected) submitAnswer('X', null, true);
+        }, 4500);
+      }
     }
   };
   questionTimerInterval = setInterval(tick, 50);
@@ -478,10 +488,11 @@ function startQuestionTimer() {
 
 async function submitAnswer(label, chosenButton, timedOutByClock = false) {
   if (selected) return;
-  if (!timedOutByClock && questionDeadlineMs !== null && Date.now() >= questionDeadlineMs) {
-    label = 'X';
-    chosenButton = null;
-    timedOutByClock = true;
+  // Não converter um clique válido em timeout no relógio do cliente.
+  // A função SQL do servidor é a autoridade e já aplica tolerância de rede.
+  if (questionTimeoutGraceTimer) {
+    clearTimeout(questionTimeoutGraceTimer);
+    questionTimeoutGraceTimer = null;
   }
   clearQuestionTimer();
   selected = true;

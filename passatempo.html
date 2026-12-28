@@ -168,7 +168,8 @@ let questionIndex = 0;
 let selected = false;
 let questionTimerInterval = null;
 let questionTimeoutGraceTimer = null;
-let questionDeadlineMs = null;
+let questionClientStartPerfMs = null;
+let questionDeadlinePerfMs = null;
 const clearQuestionTimer = () => {
   if (questionTimerInterval) clearInterval(questionTimerInterval);
   if (questionTimeoutGraceTimer) clearTimeout(questionTimeoutGraceTimer);
@@ -451,22 +452,25 @@ function renderQuestion() {
     button.className = 'option';
     button.innerHTML = '<span class="letter">' + label + '</span><span></span>';
     button.querySelector('span:last-child').textContent = value;
-    button.addEventListener('click', () => submitAnswer(label, button));
+    button.addEventListener('click', (event) => submitAnswer(label, button, false, event.timeStamp));
     options.appendChild(button);
   });
   const remainingSeconds = Number(sessionData.remaining_seconds);
-  questionDeadlineMs = Date.now() + (Number.isFinite(remainingSeconds) && remainingSeconds >= 0 ? remainingSeconds : questionTimeLimit(sessionData.level)) * 1000;
+  const initialRemainingMs = (Number.isFinite(remainingSeconds) && remainingSeconds >= 0 ? remainingSeconds : questionTimeLimit(sessionData.level)) * 1000;
+  questionClientStartPerfMs = performance.now();
+  questionDeadlinePerfMs = questionClientStartPerfMs + initialRemainingMs;
   startQuestionTimer();
 }
 
 function startQuestionTimer() {
   clearQuestionTimer();
   const display = byId('timerDisplay');
-  if (questionDeadlineMs === null) {
-    questionDeadlineMs = Date.now() + questionTimeLimit(sessionData.level) * 1000;
+  if (questionDeadlinePerfMs === null) {
+    questionClientStartPerfMs = performance.now();
+    questionDeadlinePerfMs = questionClientStartPerfMs + questionTimeLimit(sessionData.level) * 1000;
   }
   const tick = () => {
-    const remainingMs = questionDeadlineMs - Date.now();
+    const remainingMs = questionDeadlinePerfMs - performance.now();
     const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
     display.textContent = 'TEMPO: ' + remaining + 's';
     display.classList.toggle('urgent', remaining <= 3);
@@ -486,10 +490,22 @@ function startQuestionTimer() {
   tick();
 }
 
-async function submitAnswer(label, chosenButton, timedOutByClock = false) {
+async function submitAnswer(label, chosenButton, timedOutByClock = false, eventTimestamp = null) {
   if (selected) return;
-  // Não converter um clique válido em timeout no relógio do cliente.
-  // A função SQL do servidor é a autoridade e já aplica tolerância de rede.
+  const nowPerf = performance.now();
+  let actionPerf = Number(eventTimestamp);
+  if (!Number.isFinite(actionPerf) ||
+      actionPerf < (questionClientStartPerfMs || 0) - 250 ||
+      actionPerf > nowPerf + 250) {
+    actionPerf = nowPerf;
+  }
+  const clientElapsedMs = Math.max(0, Math.round(actionPerf - (questionClientStartPerfMs ?? nowPerf)));
+  if (!timedOutByClock && clientElapsedMs > questionTimeLimit(sessionData.level) * 1000) {
+    label = 'X';
+    chosenButton = null;
+    timedOutByClock = true;
+  }
+  // O instante real do clique é enviado ao servidor para distinguir atraso de rede de clique tardio.
   if (questionTimeoutGraceTimer) {
     clearTimeout(questionTimeoutGraceTimer);
     questionTimeoutGraceTimer = null;
@@ -503,7 +519,8 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false) {
     const result = await api('answer', {
       attempt_id: sessionData.attempt_id,
       question_id: q.id,
-      option: label === 'X' ? 'X' : label
+      option: label === 'X' ? 'X' : label,
+      client_elapsed_ms: clientElapsedMs
     });
     const correctButton = buttons.find((button) => button.querySelector('.letter')?.textContent === result.correct_option);
     if (correctButton) correctButton.classList.add('correct');
@@ -558,7 +575,8 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false) {
 byId('nextBtn').addEventListener('click', () => {
   clearQuestionTimer();
   questionIndex++;
-  questionDeadlineMs = null;
+  questionClientStartPerfMs = null;
+  questionDeadlinePerfMs = null;
   renderQuestion();
 });
 

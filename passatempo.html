@@ -375,7 +375,8 @@ function renderQuestion() {
     button.addEventListener('click', () => submitAnswer(label, button));
     options.appendChild(button);
   });
-  questionDeadlineMs = Date.now() + questionTimeLimit(sessionData.level) * 1000;
+  const remainingSeconds = Number(sessionData.remaining_seconds);
+  questionDeadlineMs = Date.now() + (Number.isFinite(remainingSeconds) && remainingSeconds >= 0 ? remainingSeconds : questionTimeLimit(sessionData.level)) * 1000;
   startQuestionTimer();
 }
 
@@ -423,6 +424,7 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false) {
 
     sessionData.score = result.attempt_score;
     sessionData.question_started_at = result.question_started_at;
+    sessionData.remaining_seconds = result.remaining_seconds;
     sessionData.server_now = result.server_now || sessionData.server_now;
     byId('attemptPoints').textContent = result.attempt_score;
     byId('totalPoints').textContent = result.progress?.total_points ?? byId('totalPoints').textContent;

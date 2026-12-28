@@ -124,7 +124,7 @@ a{color:#f5a7e7}
     </div>
 
     <section id="gamePanel" class="panel hidden">
-      <div class="userbar question-topline"><h2 id="levelHeading">Nível 1</h2><span class="small" id="questionCounter">Pergunta 1 de 20</span><span class="timer-badge" id="timerDisplay" aria-live="off">TEMPO: 16s</span></div>
+      <div class="userbar question-topline"><h2 id="levelHeading">Nível 1</h2><span class="small" id="questionCounter">Pergunta 1 de 20</span><span class="timer-badge" id="timerDisplay" aria-live="off">TEMPO: 11s</span></div>
       <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
       <div class="question-meta"><span class="chip" id="categoryChip">História</span><span class="chip" id="regionChip">Europa</span><span class="chip" id="yearChip">Época</span></div>
       <h3 id="questionText"></h3>
@@ -160,13 +160,14 @@ let sessionData = null;
 let questionIndex = 0;
 let selected = false;
 let questionTimerInterval = null;
-let serverClockOffsetMs = 0;
+let questionDeadlineMs = null;
 const clearQuestionTimer = () => {
   if (questionTimerInterval) clearInterval(questionTimerInterval);
   questionTimerInterval = null;
 };
 const questionTimeLimit = (level) => {
   const currentLevel = Number(level);
+  if (currentLevel <= 3) return 11;
   if (currentLevel <= 4) return 16;
   if (currentLevel <= 7) return 14;
   if (currentLevel <= 9) return 12;
@@ -374,36 +375,37 @@ function renderQuestion() {
     button.addEventListener('click', () => submitAnswer(label, button));
     options.appendChild(button);
   });
-  startQuestionTimer(sessionData.question_started_at, sessionData.level, sessionData.server_now);
+  questionDeadlineMs = Date.now() + questionTimeLimit(sessionData.level) * 1000;
+  startQuestionTimer();
 }
 
-function startQuestionTimer(startedAt, level, serverNow) {
+function startQuestionTimer() {
   clearQuestionTimer();
   const display = byId('timerDisplay');
-  const limit = questionTimeLimit(level);
-  if (serverNow) {
-    const parsedServerNow = new Date(serverNow).getTime();
-    if (Number.isFinite(parsedServerNow)) serverClockOffsetMs = parsedServerNow - Date.now();
+  if (questionDeadlineMs === null) {
+    questionDeadlineMs = Date.now() + questionTimeLimit(sessionData.level) * 1000;
   }
-  const parsedStartedAt = startedAt ? new Date(startedAt).getTime() : NaN;
-  const started = Number.isFinite(parsedStartedAt) ? parsedStartedAt : Date.now() + serverClockOffsetMs;
   const tick = () => {
-    const serverAdjustedNow = Date.now() + serverClockOffsetMs;
-    const elapsed = Math.max(0, (serverAdjustedNow - started) / 1000);
-    const remaining = Math.max(0, Math.ceil(limit - elapsed));
+    const remainingMs = questionDeadlineMs - Date.now();
+    const remaining = Math.max(0, Math.ceil(remainingMs / 1000));
     display.textContent = 'TEMPO: ' + remaining + 's';
     display.classList.toggle('urgent', remaining <= 3);
-    if (remaining <= 0) {
+    if (remainingMs <= 0) {
       clearQuestionTimer();
       if (!selected) submitAnswer('X', null, true);
     }
   };
+  questionTimerInterval = setInterval(tick, 50);
   tick();
-  questionTimerInterval = setInterval(tick, 100);
 }
 
 async function submitAnswer(label, chosenButton, timedOutByClock = false) {
   if (selected) return;
+  if (!timedOutByClock && questionDeadlineMs !== null && Date.now() >= questionDeadlineMs) {
+    label = 'X';
+    chosenButton = null;
+    timedOutByClock = true;
+  }
   clearQuestionTimer();
   selected = true;
   const q = sessionData.questions[questionIndex];
@@ -459,7 +461,7 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false) {
   } catch (error) {
     selected = false;
     buttons.forEach((button) => button.disabled = false);
-    startQuestionTimer(sessionData.question_started_at, sessionData.level);
+    startQuestionTimer();
     showMessage('gameMessage', error.message, 'error');
   }
 }
@@ -467,6 +469,7 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false) {
 byId('nextBtn').addEventListener('click', () => {
   clearQuestionTimer();
   questionIndex++;
+  questionDeadlineMs = null;
   renderQuestion();
 });
 

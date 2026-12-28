@@ -427,7 +427,7 @@ async function startQuiz() {
   }
 }
 
-function renderQuestion() {
+async function renderQuestion() {
   if (!sessionData || questionIndex >= sessionData.questions.length) return;
   selected = false;
   const q = sessionData.questions[questionIndex];
@@ -452,14 +452,37 @@ function renderQuestion() {
     button.className = 'option';
     button.innerHTML = '<span class="letter">' + label + '</span><span></span>';
     button.querySelector('span:last-child').textContent = value;
-    button.addEventListener('click', (event) => submitAnswer(label, button, false, event.timeStamp));
+    button.addEventListener('click', () => submitAnswer(label, button, false, performance.now()));
     options.appendChild(button);
   });
-  const remainingSeconds = Number(sessionData.remaining_seconds);
-  const initialRemainingMs = (Number.isFinite(remainingSeconds) && remainingSeconds >= 0 ? remainingSeconds : questionTimeLimit(sessionData.level)) * 1000;
-  questionClientStartPerfMs = performance.now();
-  questionDeadlinePerfMs = questionClientStartPerfMs + initialRemainingMs;
-  startQuestionTimer();
+  // O relógio do servidor só começa quando esta pergunta já está apresentada.
+  // Assim, o tempo gasto a carregar a página ou a próxima pergunta não penaliza o participante.
+  questionClientStartPerfMs = null;
+  questionDeadlinePerfMs = null;
+  const optionButtons = Array.from(options.querySelectorAll('button'));
+  optionButtons.forEach((button) => { button.disabled = true; });
+  byId('timerDisplay').textContent = 'A INICIAR...';
+  byId('timerDisplay').classList.remove('urgent');
+
+  try {
+    const timer = await api('question_start', {
+      attempt_id: sessionData.attempt_id,
+      question_id: q.id
+    });
+    // Ignora uma resposta atrasada se o participante já mudou de pergunta.
+    if (!sessionData || sessionData.questions[questionIndex]?.id !== q.id || selected) return;
+    const allowedSeconds = Number(timer.time_limit_seconds);
+    const durationMs = (Number.isFinite(allowedSeconds) && allowedSeconds > 0
+      ? allowedSeconds
+      : questionTimeLimit(sessionData.level)) * 1000;
+    questionClientStartPerfMs = performance.now();
+    questionDeadlinePerfMs = questionClientStartPerfMs + durationMs;
+    optionButtons.forEach((button) => { button.disabled = false; });
+    startQuestionTimer();
+  } catch (error) {
+    optionButtons.forEach((button) => { button.disabled = true; });
+    showMessage('gameMessage', 'Não foi possível iniciar o cronómetro desta pergunta. Tenta novamente: ' + (error.message || ''), 'error');
+  }
 }
 
 function startQuestionTimer() {
@@ -500,7 +523,7 @@ async function submitAnswer(label, chosenButton, timedOutByClock = false, eventT
     actionPerf = nowPerf;
   }
   const clientElapsedMs = Math.max(0, Math.round(actionPerf - (questionClientStartPerfMs ?? nowPerf)));
-  if (!timedOutByClock && clientElapsedMs > questionTimeLimit(sessionData.level) * 1000) {
+  if (!timedOutByClock && questionDeadlinePerfMs !== null && actionPerf > questionDeadlinePerfMs) {
     label = 'X';
     chosenButton = null;
     timedOutByClock = true;

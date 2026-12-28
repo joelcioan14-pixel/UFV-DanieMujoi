@@ -152,7 +152,14 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://mrakluarybddunvljwla.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_gvuPXzCOVDmsKQHEi-Y17w_LeJdgjTa';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storage: window.localStorage
+  }
+});
 const FUNCTIONS_URL = SUPABASE_URL + '/functions/v1';
 const labels = ['A','B','C','D','E','F','G','H'];
 let currentUser = null;
@@ -269,29 +276,94 @@ byId('signupForm').addEventListener('submit', async (event) => {
   } finally { button.disabled = false; }
 });
 
-byId('logoutBtn').addEventListener('click', async () => {
-  clearQuestionTimer();
+const IDLE_SESSION_LIMIT_MS = 30 * 24 * 60 * 60 * 1000;
+const activityKey = (userId) => 'quiz_ufv_last_activity_' + userId;
+let appLoadingPromise = null;
+let appUserId = null;
+let lastActivityWrite = 0;
+
+function updateSessionActivity(force = false) {
+  if (!currentUser) return;
+  const now = Date.now();
+  if (!force && now - lastActivityWrite < 60000) return;
+  lastActivityWrite = now;
+  try { localStorage.setItem(activityKey(currentUser.id), String(now)); } catch (_) {}
+}
+
+async function sessionIsStillActive(user) {
+  let last = 0;
+  try { last = Number(localStorage.getItem(activityKey(user.id)) || 0); } catch (_) {}
+  if (!last) {
+    try { localStorage.setItem(activityKey(user.id), String(Date.now())); } catch (_) {}
+    return true;
+  }
+  if (Date.now() - last <= IDLE_SESSION_LIMIT_MS) return true;
   await supabase.auth.signOut();
+  return false;
+}
+
+function showSignedOutState() {
+  clearQuestionTimer();
   currentUser = null;
+  appUserId = null;
+  appLoadingPromise = null;
   sessionData = null;
   byId('authPanel').classList.remove('hidden');
   byId('appPanel').classList.add('hidden');
   byId('gamePanel').classList.add('hidden');
   byId('finishPanel').classList.add('hidden');
+}
+
+byId('logoutBtn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  showSignedOutState();
 });
 
-supabase.auth.onAuthStateChange(async (_event, session) => {
-  if (session?.user) await showApp(session.user);
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((eventName) => {
+  window.addEventListener(eventName, () => updateSessionActivity(), { passive: true });
+});
+setInterval(() => {
+  if (!currentUser) return;
+  const last = Number(localStorage.getItem(activityKey(currentUser.id)) || 0);
+  if (last && Date.now() - last > IDLE_SESSION_LIMIT_MS) {
+    supabase.auth.signOut().then(showSignedOutState);
+  }
+}, 60000);
+
+supabase.auth.onAuthStateChange((event, session) => {
+  // Não executar consultas Supabase dentro deste callback: evita bloquear o Auth.
+  setTimeout(() => {
+    if (session?.user) {
+      showApp(session.user).catch((error) => {
+        setAuthMessage(error.message || 'Não foi possível recuperar a tua conta.', 'error');
+      });
+    } else if (event === 'SIGNED_OUT') {
+      showSignedOutState();
+    }
+  }, 0);
 });
 
 async function showApp(user) {
-  currentUser = user;
-  const { data: profile } = await supabase.from('profiles').select('username').eq('id', user.id).single();
-  byId('currentUsername').textContent = profile?.username || 'Participante';
-  byId('authPanel').classList.add('hidden');
-  byId('appPanel').classList.remove('hidden');
-  await loadProgress();
-  await refreshRanking();
+  if (appUserId === user.id && appLoadingPromise) return appLoadingPromise;
+  if (appUserId === user.id && !appLoadingPromise && currentUser) return;
+  appUserId = user.id;
+  appLoadingPromise = (async () => {
+    if (!(await sessionIsStillActive(user))) return;
+    currentUser = user;
+    updateSessionActivity(true);
+    const { data: profile, error: profileError } = await supabase.from('profiles').select('username').eq('id', user.id).single();
+    if (profileError) throw profileError;
+    byId('currentUsername').textContent = profile?.username || 'Participante';
+    byId('authPanel').classList.add('hidden');
+    byId('appPanel').classList.remove('hidden');
+    await loadProgress();
+    await refreshRanking();
+  })();
+  try {
+    await appLoadingPromise;
+  } finally {
+    appLoadingPromise = null;
+  }
 }
 
 async function api(action, extra) {
@@ -500,9 +572,23 @@ async function refreshRanking() {
   }
 }
 byId('refreshRankingBtn').addEventListener('click', refreshRanking);
+let rankingPollBusy = false;
+setInterval(() => {
+  if (currentUser && document.visibilityState === 'visible' && !rankingPollBusy) {
+    rankingPollBusy = true;
+    refreshRanking().finally(() => { rankingPollBusy = false; });
+  }
+}, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (currentUser && document.visibilityState === 'visible') refreshRanking();
+});
 
-const { data: initialSession } = await supabase.auth.getSession();
-if (initialSession.session?.user) await showApp(initialSession.session.user);
+const { data: initialSession, error: initialSessionError } = await supabase.auth.getSession();
+if (initialSessionError) {
+  setAuthMessage('Não foi possível recuperar a sessão. Inicia sessão novamente.', 'error');
+} else if (initialSession.session?.user) {
+  await showApp(initialSession.session.user);
+}
 
 fetch('header.html').then((res) => res.text()).then((html) => {
   byId('header').innerHTML = html;

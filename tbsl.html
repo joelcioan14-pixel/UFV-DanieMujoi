@@ -2727,30 +2727,43 @@
 
     /* Botões da Liga, Taça, Supertaça e Nations */
     function showTab(tabId) {
-      const tabs = document.querySelectorAll('.tabs-content');
-      tabs.forEach(tab => {
-        tab.classList.remove('active');
-        tab.hidden = true;
-        tab.style.display = 'none';
-      });
+      const panels = Array.from(document.querySelectorAll('.tabs-content'));
+      const panel = document.getElementById(tabId);
 
-      const el = document.getElementById(tabId);
-      if (!el) {
-        console.warn('Separador TBSL não encontrado:', tabId);
-        return;
+      if (!panel || !panel.classList.contains('tabs-content')) {
+        console.error('Painel da competição não encontrado:', tabId);
+        return false;
       }
 
-      el.hidden = false;
-      el.classList.add('active');
-      el.style.setProperty('display', 'block', 'important');
-      el.style.visibility = 'visible';
-
-      document.querySelectorAll('.tabs button').forEach(btn => {
-        const target = (btn.getAttribute('onclick') || '').match(/showTab\(['"]([^'"]+)['"]\)/);
-        btn.classList.toggle('active', !!target && target[1] === tabId);
+      panels.forEach(item => {
+        item.classList.remove('active');
+        item.hidden = true;
+        item.setAttribute('aria-hidden', 'true');
+        item.style.display = 'none';
       });
 
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      panel.hidden = false;
+      panel.removeAttribute('hidden');
+      panel.classList.add('active');
+      panel.setAttribute('aria-hidden', 'false');
+      panel.style.display = 'block';
+      panel.style.visibility = 'visible';
+      panel.style.opacity = '1';
+
+      // Reforça a apresentação do painel e dos seus conteúdos em navegadores móveis.
+      panel.querySelectorAll('.cbsl-info-section, .cbsl-info-header, .cbsl-fases, .cbsl-fase, .leader-panel').forEach(item => {
+        item.style.visibility = 'visible';
+        item.style.opacity = '1';
+      });
+
+      document.querySelectorAll('.tabs button').forEach(button => {
+        const match = (button.getAttribute('onclick') || '').match(/showTab\(['"]([^'"]+)['"]\)/);
+        const selected = !!match && match[1] === tabId;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+
+      return true;
     }
 
     // liga TBS aberta por padrão //

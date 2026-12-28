@@ -361,6 +361,10 @@ async function showApp(user) {
   })();
   try {
     await appLoadingPromise;
+  } catch (error) {
+    appUserId = null;
+    currentUser = null;
+    throw error;
   } finally {
     appLoadingPromise = null;
   }

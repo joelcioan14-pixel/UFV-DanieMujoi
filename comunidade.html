@@ -17,7 +17,7 @@ input,select,textarea{width:100%;border:1px solid #514a80;background:#0e0d28;col
 button,.action{border:0;border-radius:9px;background:var(--pink);color:white;font-weight:700;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:wait}.secondary{background:#35305f}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.room{padding:12px;background:var(--panel2);border:1px solid #393466;border-radius:11px;margin:9px 0}.room strong{display:block;margin-bottom:5px}.room small{color:var(--muted)}.room button{margin-top:9px}
 #auth{max-width:510px;margin:0 auto}.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1}.hidden{display:none!important}
 #messages{height:390px;overflow:auto;background:#0e0d28;border:1px solid #393466;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}
-.msg{max-width:88%;padding:10px 12px;border-radius:12px;background:#27234f;align-self:flex-start;line-height:1.45;overflow-wrap:anywhere}.msg.mine{background:#60315e;align-self:flex-end}.msg.bot{border:1px solid #8a4c9b;background:#24183b}.msg small{display:block;color:#d2c9e6;font-size:.72rem;margin-bottom:4px}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;background:#241323;align-self:flex-start;line-height:1.45;overflow-wrap:anywhere}.msg.mine{background:#c83baa;align-self:flex-end}.msg.bot{border:1px solid #a33b3b;background:#321719}.msg small{display:block;color:#f1d9ed;font-size:.72rem;margin-bottom:4px}.delivery{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;margin-top:7px;color:#ddd}.delivery-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#f59e0b}.delivery.sent .delivery-dot{background:#22c55e}.attachment{display:block;margin-top:8px;color:#ffd5f5;text-decoration:underline;overflow-wrap:anywhere}#filePicker{display:none}#attachBtn{min-width:46px;padding:10px;background:#37305f}body.room-open .msg{background:#321719}body.room-open .msg.mine{background:#c83baa}body.room-open .msg.bot{background:#321719;border-color:#a33b3b}
 #chatForm{display:flex;gap:8px;margin-top:10px}#chatInput{margin:0;flex:1}.score{color:var(--gold);font-weight:800}.status{font-size:.8rem;color:var(--muted);margin-top:8px}
 @media(max-width:760px){header{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}#messages{height:330px}main{margin-top:15px}}
 
@@ -74,7 +74,7 @@ body.room-open #roomDock{display:flex;position:fixed;left:0;right:0;bottom:0;z-i
 </aside>
 <section class="panel" id="chatPanel"><div class="row" style="justify-content:space-between"><div><h2 id="roomHeading">Chat da competição</h2><p id="roomMeta" class="muted">Entra numa sala para começar.</p></div><span id="goalScore" class="score"></span></div>
 <div id="messages"><p class="muted">O chat da sala aparecerá aqui. O anfitrião virtual poderá apresentar desafios, moderar e explicar regras.</p></div>
-<form id="chatForm"><input id="chatInput" maxlength="1200" placeholder="Escreve uma mensagem..." enterkeyhint="send" autocomplete="off" autocapitalize="sentences" disabled required><button id="sendBtn" disabled>Enviar</button></form>
+<form id="chatForm"><button type="button" id="attachBtn" title="Anexar fotografia ou documento" aria-label="Anexar fotografia ou documento" disabled>＋</button><input id="filePicker" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><input id="chatInput" maxlength="1200" placeholder="Escreve uma mensagem..." enterkeyhint="send" autocomplete="off" autocapitalize="sentences" disabled><button id="sendBtn" disabled>Enviar</button></form>
 <p class="hint">Para pedir uma ronda, escreve por exemplo: “Anfitrião, faz uma pergunta de futebol sobre a Liga dos Campeões.” O primeiro participante a responder correctamente ganha os pontos definidos na ronda.</p>
 <div id="roomStatus" class="status" aria-live="polite"></div><div id="roomDock"><button id="dockMenuBtn"><span>☰</span>Menus</button><button id="dockRooms"><span>⚽</span>Salas</button><button id="dockGlobal"><span>💬</span>Quiz ao Momento</button><button id="dockRanking"><span>🏆</span>Ranking</button></div><div id="dockMenu"><a href="index.html">Início</a><a href="torneio.html">Torneios</a><a href="passatempo.html">Quiz</a><a href="stats.html">Estatísticas</a><a href="noticia.html">Notícias</a><a href="ranking-quiz.html">Ranking</a></div>
 </section>
@@ -100,43 +100,38 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();status('authStatus','A entr
 $('signupForm').onsubmit=async e=>{e.preventDefault();status('authStatus','A criar conta...');try{const {data,error}=await sb.auth.signUp({email:$('signupEmail').value.trim(),password:$('signupPassword').value,options:{data:{username:$('signupUsername').value.trim()},emailRedirectTo:location.href}});if(error)throw error;status('authStatus',data.session?'Conta criada.':'Confirma o e-mail para activar a conta.')}catch(err){status('authStatus',err.message)}};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 async function invoke(action,extra={}){const {data,error}=await sb.functions.invoke('competition-hub',{body:{action,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
-function renderMessage(m){const el=document.createElement('div');el.dataset.messageId=m.id||'';el.className='msg'+(m.user_id===user.id?' mine':'')+(m.sender_type==='assistant'?' bot':'')+(m.pending?' pending':'');const who=document.createElement('small');who.textContent=m.sender_type==='assistant'?'UFV Daniel Mujoi':m.sender_type==='system'?'SISTEMA':(m.username||'Participante');const body=document.createElement('div');body.textContent=m.body;el.append(who,body);$('messages').append(el)}
+function renderMessage(m){const el=document.createElement('div');el.dataset.messageId=m.id||'';el.className='msg'+(m.user_id===user.id?' mine':'')+(m.sender_type==='assistant'?' bot':'');const who=document.createElement('small');who.textContent=m.sender_type==='assistant'?'UFV Daniel Mujoi':m.sender_type==='system'?'SISTEMA':(m.username||'Participante');el.append(who);if(m.body){const body=document.createElement('div');body.textContent=m.body;el.append(body)}if(m.attachment_url){const link=document.createElement('a');link.className='attachment';link.href=m.attachment_url;link.target='_blank';link.rel='noopener';link.textContent=(m.attachment_mime||'').startsWith('image/')?'📷 '+(m.attachment_name||'Ver fotografia'):'📎 '+(m.attachment_name||'Abrir documento');el.append(link)}if(m.pending||m.deliveryState){const mark=document.createElement('span');mark.className='delivery'+(m.deliveryState==='sent'?' sent':'');mark.innerHTML='<i class="delivery-dot"></i>'+(m.deliveryState==='sent'?'Enviada':'A enviar…');el.append(mark)}$('messages').append(el);return el}
 async function loadRooms(){try{const d=await invoke('list_rooms');$('rooms').replaceChildren();if(!d.rooms?.length){$('rooms').textContent='Ainda não há competições abertas. Cria a primeira!';return}for(const r of d.rooms){const card=document.createElement('div');card.className='room';const name=document.createElement('strong');name.textContent=r.title;const info=document.createElement('small');info.textContent=r.discipline+' · '+r.competition_type+' · '+r.member_count+' participante(s)';const btn=document.createElement('button');btn.textContent=r.is_member?'Abrir sala':'Participar';btn.onclick=()=>openRoom(r.id);card.append(name,info,document.createElement('br'),btn);$('rooms').append(card)}}catch(e){$('rooms').textContent=e.message}}
-async function openRoom(id){try{document.body.classList.add('room-open');const d=await invoke('join_room',{room_id:id});room=d.room;$('roomHeading').textContent=room.title;$('roomMeta').textContent=room.discipline+' · '+room.status;$('chatInput').disabled=false;$('sendBtn').disabled=false;$('messages').replaceChildren();d.messages.forEach(renderMessage);$('goalScore').textContent='';if(channel)await sb.removeChannel(channel);channel=sb.channel('competition-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'competition_messages',filter:'room_id=eq.'+id},async()=>{const m=await invoke('messages',{room_id:id});$('messages').replaceChildren();m.messages.forEach(renderMessage);$('messages').scrollTop=$('messages').scrollHeight}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'competition_rounds',filter:'room_id=eq.'+id},()=>loadCurrentRound()).subscribe();status('roomStatus','');await loadCurrentRound()}catch(e){status('roomStatus',e.message)}}
+async function openRoom(id){try{document.body.classList.add('room-open');const d=await invoke('join_room',{room_id:id});room=d.room;$('roomHeading').textContent=room.title;$('roomMeta').textContent=room.discipline+' · '+room.status;$('chatInput').disabled=false;$('sendBtn').disabled=false;$('attachBtn').disabled=false;$('messages').replaceChildren();d.messages.forEach(renderMessage);$('goalScore').textContent='';if(channel)await sb.removeChannel(channel);channel=sb.channel('competition-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'competition_messages',filter:'room_id=eq.'+id},async()=>{const m=await invoke('messages',{room_id:id});$('messages').replaceChildren();m.messages.forEach(renderMessage);$('messages').scrollTop=$('messages').scrollHeight}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'competition_rounds',filter:'room_id=eq.'+id},()=>loadCurrentRound()).subscribe();status('roomStatus','');await loadCurrentRound()}catch(e){status('roomStatus',e.message)}}
 async function loadCurrentRound(){if(!room)return;try{const d=await invoke('current_round',{room_id:room.id});if(d.round){$('goalScore').textContent='Ronda aberta · '+d.round.points+' ponto(s)';if(!$('messages').querySelector('[data-round="'+d.round.id+'"]')){const wrap=document.createElement('div');wrap.className='msg bot';wrap.dataset.round=d.round.id;wrap.textContent='⚽ DESAFIO: '+d.round.question;const form=document.createElement('form');form.className='row';const input=document.createElement('input');input.placeholder='A tua resposta...';input.maxLength=250;input.required=true;input.style.flex='1';const b=document.createElement('button');b.textContent='Responder';form.append(input,b);form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const a=await invoke('answer',{round_id:d.round.id,answer:input.value});wrap.append(document.createTextNode(a.correct?' — Resposta correcta!':' — Resposta registada.'));if(a.winner)status('roomStatus',a.winner?'Ronda concluída! O primeiro a acertar ganhou '+a.points+' ponto(s).':'Resposta registada.')}catch(err){status('roomStatus',err.message)}finally{b.disabled=false}};wrap.append(form);$('messages').append(wrap)}}}catch(e){status('roomStatus',e.message)}}
 $('createRoom').onsubmit=async e=>{e.preventDefault();try{const d=await invoke('create_room',{title:$('roomTitle').value.trim(),competition_type:$('roomType').value,discipline:$('discipline').value,rules:$('roomRules').value.trim()});$('roomTitle').value='';await loadRooms();await openRoom(d.room.id)}catch(err){status('roomStatus',err.message)}};
 $('reloadRooms').onclick=loadRooms;
-async function deliverMessage(roomId,body,clientId,bubble){
- let delay=350;
- for(let attempt=0;attempt<4;attempt++){
-  try{
-   await invoke('send_message',{room_id:roomId,body,client_message_id:clientId});
-   if(bubble){bubble.classList.remove('pending');const mark=document.createElement('small');mark.textContent='Enviada';bubble.append(mark)}
-   return true;
-  }catch(err){
-   if(attempt===3){
-    if(bubble){
-     bubble.classList.remove('pending');
-     const mark=document.createElement('small');mark.textContent='Sem confirmação de envio.';
-     const retry=document.createElement('button');retry.type='button';retry.className='secondary';retry.textContent='Tentar novamente';
-     retry.onclick=()=>{retry.disabled=true;mark.textContent='A tentar enviar...';deliverMessage(roomId,body,clientId,bubble)};
-     bubble.append(mark,retry);
-    }
-    return false;
-   }
-   await new Promise(resolve=>setTimeout(resolve,delay));delay=Math.min(delay*2,2500);
+async function deliverMessage(roomId,body,clientId,bubble,file=null){
+ try{
+  let attachment={};
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,120);
+   const path=user.id+'/'+roomId+'/'+clientId+'-'+safeName;
+   const {error:uploadError}=await sb.storage.from('ufv-chat-files').upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   attachment={attachment_path:path,attachment_name:file.name,attachment_mime:file.type,attachment_size:file.size};
   }
- }
- return false;
+  await invoke('send_message',{room_id:roomId,body,client_message_id:clientId,...attachment});
+  if(bubble){const mark=bubble.querySelector('.delivery');if(mark){mark.classList.add('sent');mark.innerHTML='<i class="delivery-dot"></i>Enviada'}}return true;
+ }catch(err){if(bubble){const mark=bubble.querySelector('.delivery');if(mark){mark.classList.remove('sent');mark.innerHTML='<i class="delivery-dot"></i>Falha no envio'}}status('roomStatus',err.message||'Não foi possível enviar.');return false}
 }
+$('attachBtn').onclick=()=>$('filePicker').click();
+$('filePicker').onchange=async()=>{
+ const file=$('filePicker').files?.[0];if(!file||!room)return;
+ const allowed=['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+ if(!allowed.includes(file.type)||file.size>15*1024*1024){status('roomStatus','Formato não permitido ou ficheiro superior a 15 MB.');$('filePicker').value='';return}
+ const localId=crypto.randomUUID();const bubble=renderMessage({id:localId,user_id:user.id,username:profile?.username||'Participante',sender_type:'participant',body:$('chatInput').value.trim(),pending:true});$('messages').scrollTop=$('messages').scrollHeight;
+ await deliverMessage(room.id,$('chatInput').value.trim(),localId,bubble,file);$('chatInput').value='';$('filePicker').value='';
+};
 $('chatForm').onsubmit=e=>{
- e.preventDefault();if(!room)return;
- const body=$('chatInput').value.trim();if(!body)return;
- $('chatInput').value='';
- const localId=crypto.randomUUID();
- renderMessage({id:localId,user_id:user.id,username:profile?.username||'Participante',sender_type:'participant',body,pending:true});
- $('messages').scrollTop=$('messages').scrollHeight;
- deliverMessage(room.id,body,localId,$('messages').querySelector('[data-message-id="'+localId+'"]'));
+ e.preventDefault();if(!room)return;const body=$('chatInput').value.trim();if(!body)return;
+ $('chatInput').value='';const localId=crypto.randomUUID();const bubble=renderMessage({id:localId,user_id:user.id,username:profile?.username||'Participante',sender_type:'participant',body,pending:true});$('messages').scrollTop=$('messages').scrollHeight;
+ deliverMessage(room.id,body,localId,bubble);
 };
 $('dockMenuBtn')?.addEventListener('click',()=>$('dockMenu').classList.toggle('open'));
 $('dockRooms')?.addEventListener('click',()=>location.href='comunidade.html');

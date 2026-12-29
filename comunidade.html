@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UFV Comunidade — Competições</title>
+<style>
+:root{color-scheme:dark;--bg:#09091d;--panel:#171638;--panel2:#11102b;--line:#3c356c;--pink:#c83baa;--gold:#ffc94a;--muted:#c4c0dc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29205f,var(--bg) 58%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:14px 4%;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#11102beF;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800}.brand img{width:44px;height:44px;object-fit:contain}
+nav{display:flex;gap:15px;flex-wrap:wrap}nav a{color:#ddd;text-decoration:none;font-size:.9rem}nav a:hover{color:var(--gold)}
+main{width:min(1120px,94%);margin:28px auto 60px}.hero{text-align:center;margin:25px 0 30px}.hero h1{margin:0;color:#f0b4e5;font-size:clamp(1.7rem,4vw,2.7rem)}.hero p{color:var(--muted)}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px}
+h2{font-size:1.15rem;margin:0 0 14px}.muted,.hint{color:var(--muted);font-size:.88rem;line-height:1.5}
+input,select,textarea{width:100%;border:1px solid #514a80;background:#0e0d28;color:#fff;border-radius:9px;padding:11px;margin:6px 0 12px;font:inherit}textarea{resize:vertical;min-height:72px}
+button,.action{border:0;border-radius:9px;background:var(--pink);color:white;font-weight:700;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:wait}.secondary{background:#35305f}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.room{padding:12px;background:var(--panel2);border:1px solid #393466;border-radius:11px;margin:9px 0}.room strong{display:block;margin-bottom:5px}.room small{color:var(--muted)}.room button{margin-top:9px}
+#auth{max-width:510px;margin:0 auto}.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1}.hidden{display:none!important}
+#messages{height:390px;overflow:auto;background:#0e0d28;border:1px solid #393466;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;background:#27234f;align-self:flex-start;line-height:1.45;overflow-wrap:anywhere}.msg.mine{background:#60315e;align-self:flex-end}.msg.bot{border:1px solid #8a4c9b;background:#24183b}.msg small{display:block;color:#d2c9e6;font-size:.72rem;margin-bottom:4px}
+#chatForm{display:flex;gap:8px;margin-top:10px}#chatInput{margin:0;flex:1}.score{color:var(--gold);font-weight:800}.status{font-size:.8rem;color:var(--muted);margin-top:8px}
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}#messages{height:330px}main{margin-top:15px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html"><img src="https://image.cdn2.seaart.me/2026-06-27/d9034dde878c7383j5og/0a30fd4a-e1ac-444c-9f11-812c3b2f9438.png" alt="UFV"><span>UFV · COMUNIDADE</span></a><nav><a href="index.html">Início</a><a href="torneio.html">Torneios</a><a href="passatempo.html">Quiz</a><a href="ranking-quiz.html">Ranking</a></nav></header>
+<main>
+<section class="hero"><h1>COMPETIÇÕES UFV</h1><p>Cria salas, reúne participantes e disputa desafios moderados pelo anfitrião virtual.</p></section>
+<section id="auth" class="panel">
+<h2>Acede à tua conta UFV</h2><p class="muted">Usa a mesma conta do Passatempo. Não precisas de criar outra.</p>
+<div class="tabs"><button id="showLogin">Entrar</button><button id="showSignup" class="secondary">Criar conta</button></div>
+<form id="loginForm"><label>Nome de utilizador</label><input id="loginUsername" autocomplete="username" required><label>Palavra-passe</label><input id="loginPassword" type="password" autocomplete="current-password" required><button type="submit">Entrar</button></form>
+<form id="signupForm" class="hidden"><label>Nome de utilizador</label><input id="signupUsername" maxlength="40" required><label>E-mail</label><input id="signupEmail" type="email" required><label>Palavra-passe (mínimo 8 caracteres)</label><input id="signupPassword" type="password" minlength="8" required><button type="submit">Criar conta</button></form>
+<p id="authStatus" class="status" role="status"></p>
+</section>
+<section id="app" class="hidden">
+<div class="row" style="justify-content:space-between;margin-bottom:14px"><p id="welcome" class="muted"></p><button id="logout" class="secondary">Terminar sessão</button></div>
+<div class="layout">
+<aside>
+<section class="panel"><h2>Criar competição</h2>
+<form id="createRoom"><label>Nome da competição</label><input id="roomTitle" maxlength="80" placeholder="Ex.: Desafio TBSL de hoje" required>
+<label>Formato</label><select id="roomType"><option value="quiz">Quiz</option><option value="tournament">Torneio</option><option value="friendly">Amigável</option><option value="svs">Evento SVS</option></select>
+<label>Área</label><select id="discipline"><option value="football">Futebol</option><option value="general">Cultura geral</option><option value="science">Ciências</option><option value="mathematics">Matemática</option><option value="physics">Física</option><option value="chemistry">Química</option><option value="electricity">Electricidade</option><option value="mixed">Mista</option></select>
+<label>Regras</label><textarea id="roomRules" maxlength="1000" placeholder="Ex.: primeiro a responder correctamente marca 1 golo."></textarea><button type="submit">Criar sala</button></form></section>
+<section class="panel"><div class="row" style="justify-content:space-between"><h2>Salas disponíveis</h2><button id="reloadRooms" class="secondary">Actualizar</button></div><div id="rooms"><p class="muted">A carregar salas...</p></div></section>
+</aside>
+<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 id="roomHeading">Chat da competição</h2><p id="roomMeta" class="muted">Entra numa sala para começar.</p></div><span id="goalScore" class="score"></span></div>
+<div id="messages"><p class="muted">O chat da sala aparecerá aqui. O anfitrião virtual poderá apresentar desafios, moderar e explicar regras.</p></div>
+<form id="chatForm"><input id="chatInput" maxlength="1200" placeholder="Escreve uma mensagem ou pede um desafio..." disabled required><button id="sendBtn" disabled>Enviar</button></form>
+<p class="hint">Para pedir uma ronda, escreve por exemplo: “Anfitrião, faz uma pergunta de futebol sobre a Liga dos Campeões.” O primeiro participante a responder correctamente ganha os pontos definidos na ronda.</p>
+<div id="roomStatus" class="status" aria-live="polite"></div>
+</section>
+</div>
+</section>
+</main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
+const URL='https://mrakluarybddunvljwla.supabase.co',KEY='sb_publishable_gvuPXzCOVDmsKQHEi-Y17w_LeJdgjTa';
+const sb=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let user=null,room=null,profile=null,channel=null,refreshTimer=null;
+function status(id,msg){$(id).textContent=msg||''}
+function escapeText(s){return String(s??'')}
+function showAuth(mode){$('loginForm').classList.toggle('hidden',mode!=='login');$('signupForm').classList.toggle('hidden',mode!=='signup');$('showLogin').classList.toggle('secondary',mode!=='login');$('showSignup').classList.toggle('secondary',mode!=='signup')}
+$('showLogin').onclick=()=>showAuth('login');$('showSignup').onclick=()=>showAuth('signup');
+async function usernameLogin(username,password){
+ const res=await fetch(URL+'/functions/v1/quiz-auth',{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({username,password})});
+ const data=await res.json();if(!res.ok||!data.session)throw new Error(data.error||'Não foi possível entrar.');
+ const {error}=await sb.auth.setSession(data.session);if(error)throw error;
+}
+$('loginForm').onsubmit=async e=>{e.preventDefault();status('authStatus','A entrar...');try{await usernameLogin($('loginUsername').value.trim(),$('loginPassword').value);status('authStatus','Sessão iniciada.')}catch(err){status('authStatus',err.message)}};
+$('signupForm').onsubmit=async e=>{e.preventDefault();status('authStatus','A criar conta...');try{const {data,error}=await sb.auth.signUp({email:$('signupEmail').value.trim(),password:$('signupPassword').value,options:{data:{username:$('signupUsername').value.trim()},emailRedirectTo:location.href}});if(error)throw error;status('authStatus',data.session?'Conta criada.':'Confirma o e-mail para activar a conta.')}catch(err){status('authStatus',err.message)}};
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function invoke(action,extra={}){const {data,error}=await sb.functions.invoke('competition-hub',{body:{action,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data}
+function renderMessage(m){const el=document.createElement('div');el.className='msg'+(m.user_id===user.id?' mine':'')+(m.sender_type==='assistant'?' bot':'');const who=document.createElement('small');who.textContent=m.sender_type==='assistant'?'ANFITRIÃO UFV':m.sender_type==='system'?'SISTEMA':(m.username|| (m.user_id===user.id?'Tu':'Participante'));const body=document.createElement('div');body.textContent=m.body;el.append(who,body);$('messages').append(el)}
+async function loadRooms(){try{const d=await invoke('list_rooms');$('rooms').replaceChildren();if(!d.rooms?.length){$('rooms').textContent='Ainda não há competições abertas. Cria a primeira!';return}for(const r of d.rooms){const card=document.createElement('div');card.className='room';const name=document.createElement('strong');name.textContent=r.title;const info=document.createElement('small');info.textContent=r.discipline+' · '+r.competition_type+' · '+r.member_count+' participante(s)';const btn=document.createElement('button');btn.textContent=r.is_member?'Abrir sala':'Participar';btn.onclick=()=>openRoom(r.id);card.append(name,info,document.createElement('br'),btn);$('rooms').append(card)}}catch(e){$('rooms').textContent=e.message}}
+async function openRoom(id){try{const d=await invoke('join_room',{room_id:id});room=d.room;$('roomHeading').textContent=room.title;$('roomMeta').textContent=room.discipline+' · '+room.status;$('chatInput').disabled=false;$('sendBtn').disabled=false;$('messages').replaceChildren();d.messages.forEach(renderMessage);$('goalScore').textContent='';if(channel)await sb.removeChannel(channel);channel=sb.channel('competition-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'competition_messages',filter:'room_id=eq.'+id},async()=>{const m=await invoke('messages',{room_id:id});$('messages').replaceChildren();m.messages.forEach(renderMessage);$('messages').scrollTop=$('messages').scrollHeight}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'competition_rounds',filter:'room_id=eq.'+id},()=>loadCurrentRound()).subscribe();status('roomStatus','Estás nesta sala. Envia uma mensagem para falar com os participantes e o anfitrião.');await loadCurrentRound()}catch(e){status('roomStatus',e.message)}}
+async function loadCurrentRound(){if(!room)return;try{const d=await invoke('current_round',{room_id:room.id});if(d.round){$('goalScore').textContent='Ronda aberta · '+d.round.points+' ponto(s)';if(!$('messages').querySelector('[data-round="'+d.round.id+'"]')){const wrap=document.createElement('div');wrap.className='msg bot';wrap.dataset.round=d.round.id;wrap.textContent='⚽ DESAFIO: '+d.round.question;const form=document.createElement('form');form.className='row';const input=document.createElement('input');input.placeholder='A tua resposta...';input.maxLength=250;input.required=true;input.style.flex='1';const b=document.createElement('button');b.textContent='Responder';form.append(input,b);form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const a=await invoke('answer',{round_id:d.round.id,answer:input.value});wrap.append(document.createTextNode(a.correct?' — Resposta correcta!':' — Resposta registada.'));if(a.winner)status('roomStatus',a.winner?'Ronda concluída! O primeiro a acertar ganhou '+a.points+' ponto(s).':'Resposta registada.')}catch(err){status('roomStatus',err.message)}finally{b.disabled=false}};wrap.append(form);$('messages').append(wrap)}}}catch(e){status('roomStatus',e.message)}}
+$('createRoom').onsubmit=async e=>{e.preventDefault();try{const d=await invoke('create_room',{title:$('roomTitle').value.trim(),competition_type:$('roomType').value,discipline:$('discipline').value,rules:$('roomRules').value.trim()});$('roomTitle').value='';await loadRooms();await openRoom(d.room.id)}catch(err){status('roomStatus',err.message)}};
+$('reloadRooms').onclick=loadRooms;
+$('chatForm').onsubmit=async e=>{e.preventDefault();if(!room)return;const body=$('chatInput').value.trim();if(!body)return;$('chatInput').value='';$('sendBtn').disabled=true;try{await invoke('send_message',{room_id:room.id,body});const d=await invoke('messages',{room_id:room.id});$('messages').replaceChildren();d.messages.forEach(renderMessage);$('messages').scrollTop=$('messages').scrollHeight;await loadCurrentRound()}catch(err){status('roomStatus',err.message)}finally{$('sendBtn').disabled=false}};
+async function start(userData){user=userData;const {data:p}=await sb.from('profiles').select('username').eq('id',user.id).maybeSingle();profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Sessão activa: '+(p?.username||user.email||'Participante');await loadRooms()}
+sb.auth.onAuthStateChange((event,session)=>{if(session?.user)setTimeout(()=>start(session.user),0);else if(event==='SIGNED_OUT')location.reload()});
+const {data:{session}}=await sb.auth.getSession();if(session?.user)await start(session.user);
+</script>
+</body>
+</html>

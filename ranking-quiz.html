@@ -26,7 +26,7 @@ button,.link{border:0;border-radius:9px;padding:11px 15px;background:#bd35a8;col
 <body>
 <div id="header"></div>
 <main>
-<section class="hero"><h1>RANKING GERAL — QUIZ UFV</h1><p>Os participantes com maior pontuação acumulada no Quiz UFV.</p></section>
+<section class="hero"><h1>RANKING GERAL — QUIZ UFV</h1><p>Os participantes com maior pontuação acumulada no Quiz UFV.</p><p style="margin-top:16px"><a id="continueQuiz" class="link" href="passatempo.html">Entrar / Continuar nível</a></p><p id="myProgress" class="note" style="margin-top:8px"></p></section>
 <section class="panel">
 <div class="toolbar"><h2>Classificação dos participantes</h2><button id="refresh">Actualizar ranking</button></div>
 <div id="ranking" class="rows"><p>A carregar classificação...</p></div>
@@ -35,8 +35,17 @@ button,.link{border:0;border-radius:9px;padding:11px 15px;background:#bd35a8;col
 </main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm';
-const client=createClient('https://mrakluarybddunvljwla.supabase.co','sb_publishable_gvuPXzCOVDmsKQHEi-Y17w_LeJdgjTa');
+const client=createClient('https://mrakluarybddunvljwla.supabase.co','sb_publishable_gvuPXzCOVDmsKQHEi-Y17w_LeJdgjTa',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let rankingLoadBusy=false;
+async function showMyProgress(){
+ const link=document.getElementById('continueQuiz'),note=document.getElementById('myProgress');
+ const {data:{session}}=await client.auth.getSession();
+ if(!session?.user){link.textContent='Entrar / Criar conta';note.textContent='Inicia sessão para retomar o teu nível e progresso guardado.';return;}
+ const {data,error}=await client.from('user_progress').select('current_level,total_points,completed_all_levels').eq('user_id',session.user.id).maybeSingle();
+ if(error||!data){link.textContent='Abrir o meu Quiz';note.textContent='Acede ao Passatempo para consultar o teu progresso.';return;}
+ link.textContent=data.completed_all_levels?'Rever o meu Quiz':'Continuar nível '+data.current_level;
+ note.textContent='Progresso guardado · Nível '+data.current_level+' · '+data.total_points+' pontos';
+}
 async function loadRanking(){
  if(rankingLoadBusy) return;
  rankingLoadBusy=true;
@@ -61,6 +70,8 @@ async function loadRanking(){
 }
 document.getElementById('refresh').addEventListener('click',loadRanking);
 loadRanking();
+showMyProgress();
+client.auth.onAuthStateChange(()=>setTimeout(showMyProgress,0));
 setInterval(() => {
  if(document.visibilityState==='visible') loadRanking();
 },15000);

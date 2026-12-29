@@ -107,8 +107,38 @@ async function openRoom(id){try{document.body.classList.add('room-open');const d
 async function loadCurrentRound(){if(!room)return;try{const d=await invoke('current_round',{room_id:room.id});if(d.round){$('goalScore').textContent='Ronda aberta · '+d.round.points+' ponto(s)';if(!$('messages').querySelector('[data-round="'+d.round.id+'"]')){const wrap=document.createElement('div');wrap.className='msg bot';wrap.dataset.round=d.round.id;wrap.textContent='⚽ DESAFIO: '+d.round.question;const form=document.createElement('form');form.className='row';const input=document.createElement('input');input.placeholder='A tua resposta...';input.maxLength=250;input.required=true;input.style.flex='1';const b=document.createElement('button');b.textContent='Responder';form.append(input,b);form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const a=await invoke('answer',{round_id:d.round.id,answer:input.value});wrap.append(document.createTextNode(a.correct?' — Resposta correcta!':' — Resposta registada.'));if(a.winner)status('roomStatus',a.winner?'Ronda concluída! O primeiro a acertar ganhou '+a.points+' ponto(s).':'Resposta registada.')}catch(err){status('roomStatus',err.message)}finally{b.disabled=false}};wrap.append(form);$('messages').append(wrap)}}}catch(e){status('roomStatus',e.message)}}
 $('createRoom').onsubmit=async e=>{e.preventDefault();try{const d=await invoke('create_room',{title:$('roomTitle').value.trim(),competition_type:$('roomType').value,discipline:$('discipline').value,rules:$('roomRules').value.trim()});$('roomTitle').value='';await loadRooms();await openRoom(d.room.id)}catch(err){status('roomStatus',err.message)}};
 $('reloadRooms').onclick=loadRooms;
-let sendQueue=Promise.resolve();
-$('chatForm').onsubmit=e=>{e.preventDefault();if(!room)return;const body=$('chatInput').value.trim();if(!body)return;$('chatInput').value='';const localId='local-'+Date.now()+'-'+Math.random().toString(36).slice(2);renderMessage({id:localId,user_id:user.id,username:profile?.username||'Participante',sender_type:'participant',body,pending:true});$('messages').scrollTop=$('messages').scrollHeight;$('sendBtn').disabled=true;const bubble=$('messages').querySelector('[data-message-id="'+localId+'"]');sendQueue=sendQueue.then(async()=>{let delay=500;for(let attempt=0;attempt<5;attempt++){try{await invoke('send_message',{room_id:room.id,body,client_message_id:localId});if(bubble){bubble.classList.remove('pending');const mark=document.createElement('small');mark.textContent='Enviada';bubble.append(mark)}return}catch(err){if(attempt===4){if(bubble){const mark=document.createElement('small');mark.textContent='Por enviar — nova tentativa necessária';bubble.append(mark)}status('roomStatus','');return}await new Promise(r=>setTimeout(r,delay));delay=Math.min(delay*2,8000)}}}).finally(()=>$('sendBtn').disabled=false)};
+async function deliverMessage(roomId,body,clientId,bubble){
+ let delay=350;
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   await invoke('send_message',{room_id:roomId,body,client_message_id:clientId});
+   if(bubble){bubble.classList.remove('pending');const mark=document.createElement('small');mark.textContent='Enviada';bubble.append(mark)}
+   return true;
+  }catch(err){
+   if(attempt===3){
+    if(bubble){
+     bubble.classList.remove('pending');
+     const mark=document.createElement('small');mark.textContent='Sem confirmação de envio.';
+     const retry=document.createElement('button');retry.type='button';retry.className='secondary';retry.textContent='Tentar novamente';
+     retry.onclick=()=>{retry.disabled=true;mark.textContent='A tentar enviar...';deliverMessage(roomId,body,clientId,bubble)};
+     bubble.append(mark,retry);
+    }
+    return false;
+   }
+   await new Promise(resolve=>setTimeout(resolve,delay));delay=Math.min(delay*2,2500);
+  }
+ }
+ return false;
+}
+$('chatForm').onsubmit=e=>{
+ e.preventDefault();if(!room)return;
+ const body=$('chatInput').value.trim();if(!body)return;
+ $('chatInput').value='';
+ const localId=crypto.randomUUID();
+ renderMessage({id:localId,user_id:user.id,username:profile?.username||'Participante',sender_type:'participant',body,pending:true});
+ $('messages').scrollTop=$('messages').scrollHeight;
+ deliverMessage(room.id,body,localId,$('messages').querySelector('[data-message-id="'+localId+'"]'));
+};
 $('dockMenuBtn')?.addEventListener('click',()=>$('dockMenu').classList.toggle('open'));
 $('dockRooms')?.addEventListener('click',()=>location.href='comunidade.html');
 $('dockGlobal')?.addEventListener('click',()=>location.href='quiz-ao-momento.html');

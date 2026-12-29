@@ -452,6 +452,14 @@ async function renderQuestion() {
     button.className = 'option';
     button.innerHTML = '<span class="letter">' + label + '</span><span></span>';
     button.querySelector('span:last-child').textContent = value;
+    // Em telemóveis, captura o toque no pointerdown para não depender do atraso
+    // do evento click (que pode chegar depois do limite visual do cronómetro).
+    // O click permanece como fallback para teclado e tecnologias de assistência.
+    button.addEventListener('pointerdown', (event) => {
+      if (event.isPrimary === false || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      event.preventDefault();
+      submitAnswer(label, button, false, performance.now());
+    });
     button.addEventListener('click', () => submitAnswer(label, button, false, performance.now()));
     options.appendChild(button);
   });

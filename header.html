@@ -1,122 +1,17 @@
-<!DOCTYPE html>
-<html>
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>Universo do Futebol Virtual</title>
-    <style>
-        body {
-            background-color: indigo;
-            font-family: Arial, verdana, sans-serif;
-        }
-
-        header {
-            background: #191539;
-            color: #ffbd1f;
-            padding: 15px 5px;
-            flex-wrap: nowrap;
-            align-items: center;
-            gap: 20px;
-            border-bottom: 3px solid black;
-            white-space: nowrap;
-            justify-content:space-between;
-        }
-
-        #menu{
-            width: 100%;
-               display:flex;
-               overflow-x: auto;
-               gap: 20px;
-
-         }
-
-        #menu a{
-            flex: auto;
-            color:white;
-             text-decoration:none;
-        }
-
-        #menu a:hover {
-            color: #ffbd1f;
-        }
-
-        a {
-            flex: auto
-        }
-       
-       #com {
-            display: flex;
-        }
-
-        #logo {
-            height: 65px;
-            width: auto;
-            margin: auto object-fit: contain;
-            flex-shrink: 0 vertical-align: middle;
-        }
-
-        main {
-            width: 100%;
-            height: 85% padding:2px;
-            border: 7px;
-            text-align: center;
-            align-items: center;
-            color: #00bfff;
-        }
-
-        h1 {
-            font-size: 2.1em;
-            font-weight: bold;
-            letter-spacing: 2px;
-            margin: auto;
-            vertical-align: middle;
-        }
-        
-        </style>
-        <!-- Favicon -->
-        <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-        <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-        <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
-        <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
-        <link rel="icon" type="image/png" sizes="512x512" href="favicon-512x512.png">
-        <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-        <link rel="icon" href="favicon.ico" sizes="any">
-</head>
-
-<body>
-    <header>
-        <div id="com">
-            <img src="https://image.cdn2.seaart.me/2026-06-27/d9034dde878c7383j5og/0a30fd4a-e1ac-444c-9f11-812c3b2f9438.png"
-                alt="logo da UFV" id="logo">
-            <h1>Universo do <br>Futebol Virtual</h1>
-        </div>
-        <nav id="menu">
-            <a href="index.html">Pagina Inicial</a>
-            <a href="torneios.html">Torneio</a>
-            <a href="stats.html">Estatísticas</a>
-            <a href="passatempo.html">Passatempos</a>\n            <a href="ranking-quiz.html">Ranking Quiz</a>
-            <a href="noticia.html">Notícias</a>
-            <a href="jogos.html">Jogos</a>
-        </nav>
-    </header>
-    <script>
-
-const links=document.querySelectorAll(".menu a");
-
-const pagina=window.location.pathname.split("/").pop();
-
-links.forEach(link=>{
-
-if(link.getAttribute("href")==pagina){
-
-link.classList.add("active");
-
-}
-
-});
-
-</script>
-
-</body>
-</html>
+<!doctype html>
+<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+#ufv-site-header{background:#191539;color:#ffbd1f;padding:12px 4%;border-bottom:3px solid #09091d;font-family:Arial,sans-serif}
+#ufv-site-header .ufv-head-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#ufv-site-header .ufv-brand{display:flex;align-items:center;gap:10px;color:#ffbd1f;text-decoration:none;font-weight:bold}
+#ufv-site-header .ufv-brand img{height:54px;width:54px;object-fit:contain}
+#ufv-site-header nav{display:flex;align-items:center;gap:16px;overflow-x:auto;max-width:100%;padding:5px 0}
+#ufv-site-header nav a{color:#fff;text-decoration:none;white-space:nowrap;font-size:14px}
+#ufv-site-header nav a:hover{color:#ffbd1f}
+#ufv-site-header .ufv-account{background:#bd35a8;padding:8px 12px;border-radius:8px}
+@media(max-width:600px){#ufv-site-header .ufv-head-inner{align-items:flex-start}#ufv-site-header nav{width:100%;gap:14px}}
+</style></head><body>
+<header id="ufv-site-header"><div class="ufv-head-inner">
+<a class="ufv-brand" href="index.html"><img src="https://image.cdn2.seaart.me/2026-06-27/d9034dde878c7383j5og/0a30fd4a-e1ac-444c-9f11-812c3b2f9438.png" alt="UFV"><span>Universo do Futebol Virtual</span></a>
+<nav aria-label="Navegação principal"><a href="index.html">Página Inicial</a><a href="torneios.html">Torneios</a><a href="stats.html">Estatísticas</a><a href="passatempo.html">Passatempos</a><a href="ranking-quiz.html">Ranking Quiz</a><a href="comunidade.html">Comunidade</a><a href="noticia.html">Notícias</a><a class="ufv-account" href="passatempo.html">A minha conta</a></nav>
+</div></header></body></html>

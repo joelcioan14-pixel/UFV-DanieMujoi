@@ -116,7 +116,7 @@ async function deliverMessage(roomId,body,clientId,bubble,file=null){
    if(uploadError)throw uploadError;
    const {data:signed,error:signedError}=await sb.storage.from('ufv-chat-files').createSignedUrl(path,3600);
    if(signedError)throw signedError;
-   if(bubble){const link=document.createElement('a');link.className='attachment';link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';link.textContent=file.type.startsWith('image/')?'📷 '+file.name:'📎 '+file.name;bubble.append(link)}
+   if(bubble){const link=document.createElement('a');link.className='attachment';link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';if(file.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=file.name;img.loading='lazy';img.style.maxWidth='min(700px, 100%)';img.style.height='auto';img.style.width='auto';link.classList.add('image-link');link.append(img)}else{link.textContent='📎 '+file.name}bubble.append(link)}
    attachment={attachment_path:path,attachment_name:file.name,attachment_mime:file.type,attachment_size:file.size};
   }
   await invoke('send_message',{room_id:roomId,body,client_message_id:clientId,...attachment});

@@ -5,6 +5,5 @@
   <url><loc>https://ufv-six.vercel.app/torneio.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ufv-six.vercel.app/stats.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ufv-six.vercel.app/noticia.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://ufv-six.vercel.app/jogos.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://ufv-six.vercel.app/ranking-quiz.html</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
 </urlset>

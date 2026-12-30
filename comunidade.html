@@ -114,6 +114,9 @@ async function deliverMessage(roomId,body,clientId,bubble,file=null){
    const path=user.id+'/'+roomId+'/'+clientId+'-'+safeName;
    const {error:uploadError}=await sb.storage.from('ufv-chat-files').upload(path,file,{contentType:file.type,upsert:false});
    if(uploadError)throw uploadError;
+   const {data:signed,error:signedError}=await sb.storage.from('ufv-chat-files').createSignedUrl(path,3600);
+   if(signedError)throw signedError;
+   if(bubble){const link=document.createElement('a');link.className='attachment';link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';link.textContent=file.type.startsWith('image/')?'📷 '+file.name:'📎 '+file.name;bubble.append(link)}
    attachment={attachment_path:path,attachment_name:file.name,attachment_mime:file.type,attachment_size:file.size};
   }
   await invoke('send_message',{room_id:roomId,body,client_message_id:clientId,...attachment});
@@ -131,7 +134,6 @@ $('filePicker').onchange=async()=>{
  for(let i=0;i<files.length;i++){
   const file=files[i],localId=crypto.randomUUID();
   const bubble=renderMessage({id:localId,user_id:user.id,username:profile?.username||'Participante',sender_type:'participant',body:i===0?body:'',pending:true});
-  const link=document.createElement('span');link.className='attachment';link.textContent='📎 '+file.name;bubble.append(link);
   $('messages').scrollTop=$('messages').scrollHeight;
   await deliverMessage(room.id,i===0?body:'',localId,bubble,file);
  }

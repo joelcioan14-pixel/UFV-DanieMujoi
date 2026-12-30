@@ -127,7 +127,7 @@ $('attachBtn').onclick=()=>$('filePicker').click();
 $('filePicker').onchange=async()=>{
  const files=Array.from($('filePicker').files||[]);if(!files.length||!room)return;
  if(files.length>5){status('roomStatus','Podes enviar no máximo 5 ficheiros de cada vez.');$('filePicker').value='';return}
- const allowed=['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+ const allowed=['image/jpeg','image/png','image/webp','image/gif','image/avif','image/heic','image/heif','application/pdf','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
  const invalid=files.find(file=>!allowed.includes(file.type)||file.size>15*1024*1024);
  if(invalid){status('roomStatus','Formato não permitido ou um ficheiro ultrapassa 15 MB. Cada ficheiro pode ter até 15 MB.');$('filePicker').value='';return}
  const body=$('chatInput').value.trim();
